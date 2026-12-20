@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import worker from './worker.mjs'
 
-const token = process.env.STRIPE_TEST_KEY
-if (!token) throw Error('Set STRIPE_TEST_KEY in environment settings')
+const token = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_TEST_KEY
+if (!token) throw Error('Set STRIPE_SECRET_KEY in environment settings')
 const request = globalThis.fetch
 const auth = {Authorization:'Bearer ' + token}
 const balance = await request('https://api.stripe.com/v1/balance', {headers:auth})
