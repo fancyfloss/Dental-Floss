@@ -54,7 +54,10 @@ test('only confirm settled Stripe sessions with the expected total and completed
     amount_total:1399,payment_status:'paid'}
   t.mock.method(globalThis,'fetch',()=>Response.json(session))
   async function paid() {
-    const response = await worker.fetch(new Request(origin+'/api/status?session=cs_test_example'),env)
+    const body = JSON.stringify({session:'cs_test_example'})
+    const response = await worker.fetch(new Request(origin+'/api/status',{
+      method:'POST',headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)},body
+    }),env)
     return (await response.json()).paid
   }
   assert.equal(await paid(),true)

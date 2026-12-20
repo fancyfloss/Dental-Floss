@@ -28,7 +28,7 @@ function reply(data, status = 200) {
 
 export default {
   async fetch(request, env) {
-    const { pathname, origin, searchParams } = new URL(request.url)
+    const { pathname, origin } = new URL(request.url)
     const live = env.PAYMENT_MODE === 'live-approved'
     const key = env.STRIPE_SECRET_KEY
     if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return reply({}, 503)
@@ -49,8 +49,14 @@ export default {
     }
 
     try {
-      if (pathname === '/api/status' && request.method === 'GET') {
-        const id = searchParams.get('session')
+      if (!['/api/checkout','/api/status'].includes(pathname) || request.method !== 'POST') return reply({}, 404)
+      if (request.headers.get('Origin') !== origin ||
+          request.headers.get('Content-Type') !== 'application/json') return reply({}, 403)
+      const size = Number(request.headers.get('Content-Length'))
+      if (!size || size > 4096) return reply({}, 413)
+      const body = await request.json().catch(() => null)
+      if (pathname === '/api/status') {
+        const id = body?.session
         if (!/^cs_(test|live)_[a-zA-Z0-9]+$/.test(id)) return reply({}, 400)
         const session = await stripe('checkout/sessions/' + id)
         return reply({ paid: session.metadata?.store === 'fancy-floss'
@@ -58,12 +64,7 @@ export default {
           && session.automatic_tax?.status === 'complete' && session.currency === 'usd'
           && session.amount_total === Number(session.metadata.expected), live })
       }
-      if (pathname !== '/api/checkout' || request.method !== 'POST') return reply({}, 404)
-      if (request.headers.get('Origin') !== origin ||
-          request.headers.get('Content-Type') !== 'application/json') return reply({}, 403)
-      const size = Number(request.headers.get('Content-Length'))
-      if (!size || size > 4096) return reply({}, 413)
-      const cart = quote((await request.json().catch(() => null))?.items)
+      const cart = quote(body?.items)
       if (!cart) return reply({}, 400)
 
       const rateId = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
@@ -78,7 +79,7 @@ export default {
         'shipping_options[0][shipping_rate]': rateId,
         'automatic_tax[enabled]': 'true', 'adaptive_pricing[enabled]': 'false',
         'metadata[store]': 'fancy-floss', 'metadata[expected]': cart.subtotal + cart.postage,
-        success_url: origin + '/?session={CHECKOUT_SESSION_ID}',
+        success_url: origin + '/#session={CHECKOUT_SESSION_ID}',
         cancel_url: origin + '/?cancelled=1'
       }
       const binding = id => env['PRICE_' + id.toUpperCase()]
@@ -108,7 +109,7 @@ export default {
           new URL(session.url).origin !== 'https://checkout.stripe.com') throw Error('Session')
       return reply({ url: session.url })
     } catch (error) {
-      console.error('Checkout unavailable', error.message)
+      console.error('Checkout unavailable')
       return reply({}, 503)
     }
   }
