@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import worker, { quote, shipping } from './worker.mjs'
+
+test('shipping threshold in cents, including unreachable exact subtotal', () => {
+  assert.deepEqual([4499,4500,4501].map(shipping), [599,0,0])
+})
+
+const starter = quantity => ({ id:'starter', quantity })
+test('reject invalid, inflated and client-priced lines', () => {
+  for (const input of [[], [null], [starter(0)], [starter(-1)], [starter(1.5)],
+    [starter('2')], [starter(99),starter(1)], [{id:'other', quantity:1}],
+    [{...starter(1),price:1}]]) assert.equal(quote(input), null)
+})
+
+const origin = 'https://getfancyfloss.com'
+const env = { STRIPE_SECRET_KEY:'sk_test_fake', RATE_FREE:'free', RATE_STANDARD:'standard',
+  PRICE_STARTER:'starter', PRICE_COMPLETE:'complete', PRICE_REFILL:'refill' }
+function checkout(items, config = env) {
+  const body = JSON.stringify({ items, shipping:0 })
+  return worker.fetch(new Request(origin + '/api/checkout', { method:'POST', body,
+    headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)} }), config)
+}
+test('live key alone cannot enable payments', async () => {
+  assert.equal((await checkout([starter(1)],{...env,STRIPE_SECRET_KEY:'sk_live_fake'})).status,503)
+})
+
+for (const [subtotal, rate, items] of [
+  [4400,'standard',[starter(1),starter(2),{id:'complete',quantity:1}]],
+  [4800,'free',[starter(3),{id:'refill',quantity:2}]]
+]) test('Stripe request at ' + subtotal, async t => {
+  let params
+  t.mock.method(globalThis,'fetch',(url, options) => {
+    const id = url.split('/').pop()
+    const common = {active:true,livemode:false,currency:'usd',tax_behavior:'inclusive'}
+    if (url.includes('/shipping_rates/')) return Response.json({...common,
+      fixed_amount:{currency:'usd', amount:id==='free'?0:599}})
+    if (url.includes('/prices/')) return Response.json({...common,type:'one_time',
+      unit_amount:{starter:800,complete:2000,refill:1200}[id]})
+    params = Object.fromEntries(options.body)
+    return Response.json({...common,amount_subtotal:subtotal,url:'https://checkout.stripe.com/test'})
+  })
+  assert.equal((await checkout(items)).status,200)
+  assert.equal(params['shipping_options[0][shipping_rate]'],rate)
+  assert.equal(params['line_items[0][quantity]'],'3')
+  assert.equal(params['line_items[1][quantity]'],String(items.at(-1).quantity))
+  assert.equal(params['automatic_tax[enabled]'],'true')
+  assert.equal(params['shipping_address_collection[allowed_countries][0]'],'US')
+})
+
+test('only confirm settled Stripe sessions with the expected total and completed tax', async t => {
+  const session = {livemode:false,metadata:{store:'fancy-floss',expected:'1399'},
+    currency:'usd',status:'complete',automatic_tax:{status:'complete'},
+    amount_total:1399,payment_status:'paid'}
+  t.mock.method(globalThis,'fetch',()=>Response.json(session))
+  async function paid() {
+    const response = await worker.fetch(new Request(origin+'/api/status?session=cs_test_example'),env)
+    return (await response.json()).paid
+  }
+  assert.equal(await paid(),true)
+  session.amount_total = 800
+  assert.equal(await paid(),false)
+  session.amount_total = 1399
+  session.payment_status = 'unpaid'
+  assert.equal(await paid(),false)
+})
+
+test('resolve exact catalog name and reject duplicate prices', async t => {
+  const price = {id:'price_1',active:true,livemode:false,type:'one_time',unit_amount:800,
+    currency:'usd',tax_behavior:'inclusive',product:{active:true,name:'Fancy Floss (Starter Pack)'}}
+  const data = [price]
+  t.mock.method(globalThis,'fetch',url => {
+    if (url.includes('prices?')) return Response.json({object:'list',data})
+    if (url.includes('/shipping_rates/')) return Response.json({...price,fixed_amount:{amount:599,currency:'usd'}})
+    if (url.endsWith('price_1')) return Response.json(price)
+    return Response.json({livemode:false,amount_subtotal:800,url:'https://checkout.stripe.com/test'})
+  })
+  const config = {...env,PRICE_STARTER:undefined}
+  assert.equal((await checkout([starter(1)],config)).status,200)
+  data.push(price)
+  assert.equal((await checkout([starter(1)],config)).status,503)
+})
