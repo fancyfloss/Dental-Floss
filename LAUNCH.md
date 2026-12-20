@@ -23,7 +23,7 @@ Enter only the sandbox secret at the prompt. Leave PAYMENT_MODE unset. Use the w
 
 ## Before accepting orders
 
-- On mobile and desktop add three Starter Packs and one Complete Set. Expect $44 + $5.99 = $49.99. Replace the Complete Set with two Eco Refills. Expect $48 + $0 = $48. All attainable subtotals are multiples of $4. npm test covers $44.99, $45 and $45.01 directly.
+- On mobile and desktop add a Starter Pack and set its bag quantity to three, then add one Complete Set. Expect $44 + $5.99 = $49.99. Replace the Complete Set with two Eco Refills. Expect $48 + $0 = $48. All attainable subtotals are multiples of $4. npm test covers $44.99, $45 and $45.01 directly.
 - Check cancellation restores the bag, email is required, only US shipping addresses are accepted and tax is included. In sandbox only use 4242 4242 4242 4242, a future expiry and any three-digit CVC. Repeat with 4000 0000 0000 0002 for a decline. Verify Stripe payment status, quantities, address, shipping, tax, receipt and confirmation page. Never ship test orders.
 - Stripe Dashboard is the order record. Fulfill manually only after checking a successful live payment, total, line items and shipping address there. The return page retrieves status server-side. It does not automate fulfillment or depend on the buyer returning to record a payment.
 
