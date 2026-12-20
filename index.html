@@ -78,6 +78,11 @@ body{background:#f4efe5;color:#263a30}
 .pack, .gallery-controls button, .thumb { border-radius:999px !important; box-shadow:none !important; }
 .gallery-controls button { overflow:hidden; }
 .button:hover, .pack:hover { box-shadow:none !important; }
+ .quantity{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:24px;margin:7px 0;color:var(--green)}
+.quantity button{width:44px;height:44px;font-size:21px;color:inherit;text-decoration:none;padding:0}
+.quantity button:disabled{opacity:.35}
+.quantity input{width:44px;height:40px;text-align:center;font-size:16px;color:inherit;background:transparent;border:0;appearance:textfield}
+.quantity input::-webkit-inner-spin-button,.quantity input::-webkit-outer-spin-button{appearance:none}
 </style><style>
 /* Precise product-gallery geometry: corners apply to the PHOTO, not just its wrapper. */
 .products{align-items:start}
@@ -107,16 +112,78 @@ body{background:#f4efe5;color:#263a30}
 <section class="story" id="story"><div class="story-inner"><span class="eyebrow">From San Francisco, with care</span><h2 class="section-title">A little idea from Dolores Park.</h2><p>Fancy Floss began with two friends, a Mission burrito, and a conversation about making flossing feel better. Katie, a dentist, and Jacquie, with a background in biochemistry and quality assurance, wanted something thoughtfully made, easy to refill, and beautiful enough to keep on the counter.</p><p>Born in San Francisco. Made in Italy. Designed for the everyday.</p><a class="button" href="#shop">Discover Fancy Floss ↗</a></div></section>
 <section class="section" id="faq"><div class="faq"><span class="eyebrow">The details</span><h2 class="section-title">A few good questions.</h2><details><summary>What comes with the Starter?</summary><p>One refillable Fancy Floss dispenser with a spool of waxed mint floss.</p></details><details><summary>What is included in the Complete Set?</summary><p>One dispenser with its included floss spool, plus two additional refill spools.</p></details><details><summary>What is in the Eco Refill?</summary><p>Two replacement floss spools for your existing Fancy Floss dispenser. A dispenser is not included.</p></details><details><summary>Where is Fancy Floss made?</summary><p>Fancy Floss is made in Italy and designed in San Francisco.</p></details><details><summary>How much is shipping?</summary><p>U.S. shipping is complimentary on orders of $45 or more. Standard U.S. shipping is $5.99 for smaller orders. Product prices include applicable sales tax.</p></details></div></section></main>
 <footer class="footer"><div class="footer-inner"><div><a class="logo" href="#top">fancy floss</a><p>Sustainable oral care from San Francisco.<br/>Made in Italy. Designed in San Francisco.</p></div><div class="footer-links"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a><a href="https://instagram.com/fancyfloss415" rel="noopener" target="_blank">Instagram</a></div></div><div class="footer-bottom">© 2026 Gaia Health SF LLC. All rights reserved.</div></footer>
-<div class="drawer-backdrop" id="backdrop"></div><aside aria-hidden="true" aria-label="Shopping bag" aria-modal="true" class="drawer" id="drawer" role="dialog"><div class="drawer-head"><h2>Your bag</h2><button aria-label="Close shopping bag" class="close" id="close-cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-summary"><p class="notice" id="shipping-msg"></p><div class="progress"><div id="shipping-progress"></div></div><div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div><button class="button" id="checkout" type="button">Secure checkout</button><p class="notice" id="checkout-note" role="status">Applicable tax included. U.S. shipping $5.99 or free from $45.</p></div></aside><div aria-live="polite" id="toast" role="status"></div>
+<div class="drawer-backdrop" id="backdrop"></div><aside aria-hidden="true" aria-label="Shopping bag" aria-modal="true" class="drawer" id="drawer" role="dialog"><div class="drawer-head"><h2>Your bag</h2><button aria-label="Close shopping bag" class="close" id="close-cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-summary"><p class="notice" id="shipping-msg"></p><div class="progress"><div id="shipping-progress"></div></div><div class="total"><span>Subtotal</span><span id="subtotal" aria-live="polite">$0.00</span></div><button class="button" id="checkout" type="button">Secure checkout</button><p class="notice" id="checkout-note" role="status">Applicable tax included. U.S. shipping $5.99 or free from $45.</p></div></aside><div aria-live="polite" id="toast" role="status"></div>
 <script>
 const PRODUCTS=[{id:'starter',name:'The Starter',price:8,description:'14 meters of waxed mint floss in your refillable blue dispenser. A beautiful beginning to your daily ritual.',detail:'14 METERS · 1 DISPENSER',photos:['starter','starter2','starter3','starter4','starter5'],packs:[1,2,3,6]},{id:'complete',name:'The Complete Set',price:20,description:'One dispenser with its floss spool, plus two additional refill spools. Everything to get started.',detail:'1 DISPENSER · 3 SPOOLS TOTAL',photos:['complete','complete2','complete3','complete4'],packs:[1]},{id:'refill',name:'Eco Refill',price:12,description:'2 refill spools of waxed mint floss for your existing dispenser. No dispenser included.',detail:'2 REFILL SPOOLS · NO DISPENSER',photos:['refill','refill2','refill3','refill4'],packs:[1,2,3,6]}];
 const IMAGES={"hero": "assets/hero.webp", "starter": "assets/starter.webp", "starter2": "assets/starter2.webp", "starter3": "assets/starter3.webp", "starter4": "assets/starter4.webp", "starter5": "assets/starter5.webp", "complete": "assets/complete.webp", "complete2": "assets/complete2.webp", "complete3": "assets/complete3.webp", "complete4": "assets/complete4.webp", "refill": "assets/refill.webp", "refill2": "assets/refill2.webp", "refill3": "assets/refill3.webp", "refill4": "assets/refill4.webp", "detail": "assets/detail.webp", "detail2": "assets/detail2.webp", "editorial": "assets/editorial.webp"};const cart=[];const selection={};const galleryIndex={};const $=id=>document.getElementById(id);const money=n=>'$'+n.toFixed(2);
 function renderProducts(){ $('product-grid').innerHTML=PRODUCTS.map(p=>{selection[p.id]??=1;galleryIndex[p.id]??=0;return `<article class="product" data-product="${p.id}" id="product-${p.id}"><div class="gallery"><img id="main-${p.id}" src="${IMAGES[p.photos[0]]}" alt="${p.name} — authentic Fancy Floss product photograph" loading="lazy"><div class="gallery-controls"><button type="button" aria-label="Previous ${p.name} photo" data-prev="${p.id}">‹</button><button type="button" aria-label="Next ${p.name} photo" data-next="${p.id}">›</button></div></div><div class="thumbs" id="thumbs-${p.id}" aria-label="${p.name} photo gallery">${p.photos.map((key,i)=>`<button type="button" class="thumb ${i===0?'active':''}" data-photo="${p.id}" data-index="${i}" aria-label="Show photo ${i+1} of ${p.name}"><img src="${IMAGES[key]}" alt="" loading="lazy"></button>`).join('')}</div><div class="product-kind">${p.id==='starter'?'Starter kit · Dispenser included':p.id==='refill'?'Refills only · No dispenser':'Complete ritual · Dispenser + refills'}</div><div class="product-top"><h3>${p.name}</h3><span class="product-price" id="price-${p.id}">${money(p.price)}</span></div><p class="product-detail">${p.detail}</p><p class="product-desc">${p.description}</p><div class="contents-note">${p.id==='starter'?'<strong>What you get:</strong> 1 blue refillable dispenser with 14 meters of floss.':p.id==='refill'?'<strong>What you get:</strong> 2 refill spools for your existing Fancy Floss dispenser. <strong>Dispenser not included.</strong>':'<strong>What you get:</strong> 1 blue dispenser with floss + 2 additional refill spools.'}</div><label>${p.packs.length>1?'Choose your pack':'Includes'}</label><div class="packs">${p.packs.map(n=>`<button type="button" class="pack ${n===1?'selected':''}" data-pack="${p.id}" data-qty="${n}">${p.packs.length===1?'1 Set':n+' Pack'}</button>`).join('')}</div><button class="button add" type="button" data-add="${p.id}">Add to bag &nbsp; +</button><span class="detail-link">${p.id==='refill'?'Two refill spools per pack':p.id==='complete'?'One dispenser + two extra refill spools':'One dispenser with floss per pack'}</span></article>`}).join('')}
 function showPhoto(id,index){const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).src=IMAGES[p.photos[galleryIndex[id]]];document.querySelectorAll(`#thumbs-${id} .thumb`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
-function renderCart(){let subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);$('bag-count').textContent=cart.reduce((s,x)=>s+x.qty,0);$('cart-items').innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-item"><img src="${IMAGES[x.photo]}" alt=""><div class="cart-info"><strong>${x.name}</strong><div>${x.pack} ${x.pack===1?'pack':'packs'} · Qty ${x.qty}</div><div>${money(x.price*x.qty)}</div><button type="button" data-remove="${i}">Remove</button></div></div>`).join(''):'<p class="notice">Your bag is empty. Explore the collection to get started.</p>';$('subtotal').textContent=money(subtotal);$('shipping-msg').textContent=subtotal>=45?'Complimentary U.S. shipping unlocked.':`${money(45-subtotal)} away from complimentary U.S. shipping.`;$('shipping-progress').style.width=Math.min(100,subtotal/45*100)+'%';}
+function maxQuantity(id, pack, current) {
+  const otherUnits = cart.reduce((sum, x) =>
+    sum + (x.id === id && x !== current ? x.pack*x.qty : 0), 0);
+  return Math.floor((99-otherUnits)/pack);
+}
+
+function updateTotals() {
+  const subtotal = cart.reduce((sum,x)=>sum+x.price*x.qty,0);
+  $('bag-count').textContent = cart.reduce((sum,x)=>sum+x.qty,0);
+  cart.forEach((x,i)=>{
+    const row = $('cart-items').children[i];
+    const max = maxQuantity(x.id,x.pack,x);
+    row.querySelector('input').max = max;
+    row.querySelector('[data-step="-1"]').disabled = x.qty <= 1;
+    row.querySelector('[data-step="1"]').disabled = x.qty >= max;
+    row.querySelector('.line-total').textContent = money(x.price*x.qty);
+  });
+  $('subtotal').textContent = money(subtotal);
+  $('shipping-msg').textContent = subtotal>=45 ? 'Complimentary U.S. shipping unlocked.' :
+    money(45-subtotal)+' away from complimentary U.S. shipping.';
+  $('shipping-progress').style.width = Math.min(100,subtotal/45*100)+'%';
+}
+
+function renderCart() {
+  $('cart-items').innerHTML = cart.length ? cart.map((x,i)=>{
+    const label = x.name+' · '+x.pack+'-pack';
+    return `<div class="cart-item"><img src="${IMAGES[x.photo]}" alt="">
+      <div class="cart-info"><strong>${x.name}</strong>
+        <div>${x.pack}-pack · ${money(x.price)} each</div>
+        <div class="quantity">
+          <button type="button" data-step="-1" aria-label="Decrease quantity for ${label}">−</button>
+          <input type="number" inputmode="numeric" min="1" step="1" required data-line="${i}" value="${x.qty}" aria-label="Quantity for ${label}">
+          <button type="button" data-step="1" aria-label="Increase quantity for ${label}">+</button>
+        </div>
+        <div class="line-total"></div>
+        <button type="button" data-remove="${i}">Remove</button>
+      </div></div>`;
+  }).join('') : '<p class="notice">Your bag is empty. Explore the collection to get started.</p>';
+  updateTotals();
+}
+
+$('cart-items').addEventListener('click', e=>{
+  const step = Number(e.target.dataset.step);
+  if (!step) return;
+  const field = e.target.parentElement.querySelector('input');
+  const item = cart[field.dataset.line];
+  item.qty = Math.max(1,Math.min(Number(field.max),item.qty+step));
+  field.value = item.qty;
+  updateTotals();
+});
+$('cart-items').addEventListener('input', ({target:field})=>{
+  if (!field.validity.valid) return;
+  cart[field.dataset.line].qty = field.valueAsNumber;
+  updateTotals();
+});
+$('cart-items').addEventListener('focusout', ({target:field})=>{
+  if (!field.matches('input')) return;
+  if (!field.validity.valid) toast('Enter a whole number from 1 to '+field.max+'.');
+  field.value = cart[field.dataset.line].qty;
+});
+$('cart-items').addEventListener('keydown', e=>{
+  if (e.key==='Enter' && e.target.matches('input')) e.target.blur();
+});
 function toggleCart(open){$('drawer').classList.toggle('open',open);$('backdrop').classList.toggle('show',open);$('drawer').setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':'';if(open)$('close-cart').focus();else $('open-cart').focus()}
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2200)}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.prev)showPhoto(b.dataset.prev,galleryIndex[b.dataset.prev]-1);if(b.dataset.next)showPhoto(b.dataset.next,galleryIndex[b.dataset.next]+1);if(b.dataset.photo)showPhoto(b.dataset.photo,Number(b.dataset.index));if(b.dataset.pack){selection[b.dataset.pack]=Number(b.dataset.qty);const p=PRODUCTS.find(x=>x.id===b.dataset.pack);$('price-'+p.id).textContent=money(p.price*selection[p.id]);document.querySelectorAll(`[data-pack="${p.id}"]`).forEach(x=>x.classList.toggle('selected',x===b));}if(b.dataset.add){const p=PRODUCTS.find(x=>x.id===b.dataset.add);const pack=selection[p.id];let item=cart.find(x=>x.id===p.id&&x.pack===pack);if(item)item.qty++;else cart.push({id:p.id,name:p.name,pack,qty:1,price:p.price*pack,photo:p.photos[0]});renderCart();toggleCart(true)}if(b.dataset.remove!==undefined){cart.splice(Number(b.dataset.remove),1);renderCart()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.prev)showPhoto(b.dataset.prev,galleryIndex[b.dataset.prev]-1);if(b.dataset.next)showPhoto(b.dataset.next,galleryIndex[b.dataset.next]+1);if(b.dataset.photo)showPhoto(b.dataset.photo,Number(b.dataset.index));if(b.dataset.pack){selection[b.dataset.pack]=Number(b.dataset.qty);const p=PRODUCTS.find(x=>x.id===b.dataset.pack);$('price-'+p.id).textContent=money(p.price*selection[p.id]);document.querySelectorAll(`[data-pack="${p.id}"]`).forEach(x=>x.classList.toggle('selected',x===b));}if(b.dataset.add){const p=PRODUCTS.find(x=>x.id===b.dataset.add);const pack=selection[p.id];let item=cart.find(x=>x.id===p.id&&x.pack===pack);if((item?.qty||0)>=maxQuantity(p.id,pack,item))return toast('Limit of 99 units per product.');if(item)item.qty++;else cart.push({id:p.id,name:p.name,pack,qty:1,price:p.price*pack,photo:p.photos[0]});renderCart();toggleCart(true)}if(b.dataset.remove!==undefined){cart.splice(Number(b.dataset.remove),1);renderCart()}});
 $('open-cart').onclick=()=>toggleCart(true);$('close-cart').onclick=()=>toggleCart(false);$('backdrop').onclick=()=>toggleCart(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))toggleCart(false)});renderProducts();
 const checkout = $('checkout');
 const note = $('checkout-note');
@@ -127,7 +194,7 @@ if (session || query.has('cancelled')) {
   try {
     for (const {id,pack,qty} of JSON.parse(sessionStorage.getItem('bag') || '[]')) {
       const p = PRODUCTS.find(product => product.id === id);
-      if (p?.packs.includes(pack) && Number.isSafeInteger(qty) && qty > 0)
+      if (p?.packs.includes(pack) && Number.isSafeInteger(qty) && qty > 0 && qty <= maxQuantity(id,pack))
         cart.push({id,pack,qty,name:p.name,price:p.price*pack,photo:p.photos[0]});
     }
   } catch {}
