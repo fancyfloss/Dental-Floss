@@ -1,483 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fancy Floss - Soft, sustainable floss made from recycled plastic</title>
-    <meta name="description" content="Fancy Floss - Premium refillable dental floss made in Italy from ocean-bound recycled plastic. Better for your teeth, better for the planet. Founded by a dentist and QA professional in San Francisco.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --cream: #EDE5DB;
-            --cream-light: #F2EBE3;
-            --sage: #9CB8A3;
-            --sage-dark: #6B8272;
-            --forest: #3E5A4A;
-            --charcoal: #2D2D2D;
-            --white: #FFFFFF;
-            --blue-tint: #E8EEF0;
-            --gold: #C9A96E;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background: linear-gradient(180deg, var(--cream-light) 0%, var(--blue-tint) 100%);
-            color: var(--charcoal); line-height: 1.6; overflow-x: hidden;
-        }
-        body::before {
-            content: ''; position: fixed; inset: 0;
-            background-image: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.012) 2px,rgba(0,0,0,.012) 4px),repeating-linear-gradient(90deg,transparent,transparent 2px,rgba(0,0,0,.012) 2px,rgba(0,0,0,.012) 4px);
-            pointer-events: none; z-index: 9999; opacity: .35;
-        }
-        img { filter: contrast(.96) saturate(.90) brightness(1.03); }
 
-        /* ══ BANNER ══ */
-        .shipping-banner {
-            background: linear-gradient(90deg, var(--forest), #4A6B56, var(--forest));
-            color: var(--white); text-align: center; padding: .75rem 2rem;
-            font-size: .82rem; letter-spacing: .06em; font-weight: 500;
-            position: relative; overflow: hidden;
-        }
-        .shipping-banner::before {
-            content:''; position:absolute; inset:0;
-            background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
-            animation: shimmer 3s ease-in-out infinite;
-        }
-        @keyframes shimmer{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#F4EFE5" name="theme-color"/><meta content="Fancy Floss: refillable, dentist-developed waxed mint floss. Made in Italy. Designed in San Francisco." name="description"/><title>Fancy Floss — The Art of Everyday Care</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display:ital@0;1&amp;family=Dancing+Script:wght@500;600;700&amp;display=swap" rel="stylesheet"/><style>
+:root{--cream:#F4EFE5;--sage:#D4DDCF;--green:#28523F;--terra:#C77C63;--blue:#9BB9D6;--ink:#263a30;--line:#d8d3c8}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}button,a{ -webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}img{display:block;width:100%;height:100%;object-fit:cover}button:focus-visible,a:focus-visible{outline:2px solid var(--terra);outline-offset:4px}.announcement{background:var(--green);color:#fff;text-align:center;font-size:10px;letter-spacing:.18em;padding:11px 16px;text-transform:uppercase}.header{position:sticky;top:0;z-index:40;background:rgba(244,239,229,.97);border-bottom:1px solid rgba(40,82,63,.13)}.header-inner{max-width:1480px;margin:auto;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{font:700 30px 'Dancing Script',cursive;color:var(--green);white-space:nowrap}.nav{display:flex;gap:34px;align-items:center}.nav a,.bag-btn{font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}.bag-btn{background:none;border:0;color:var(--green)}.nav a:hover,.bag-btn:hover{color:var(--terra)}.hero{display:grid;grid-template-columns:43% 57%;min-height:620px;max-width:1700px;margin:auto}.hero-copy{padding:clamp(50px,8vw,130px) 8% clamp(50px,7vw,110px) 12%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.eyebrow{font-size:10px;letter-spacing:.21em;text-transform:uppercase;color:var(--green);font-weight:700}.hero h1{font:normal clamp(64px,8vw,125px)/.9 'Dancing Script',cursive;color:var(--green);margin:25px 0 27px}.hero p{font-size:clamp(15px,1.3vw,18px);line-height:1.85;max-width:430px;margin:0 0 34px}.hero-photo{min-height:580px;overflow:hidden}.hero-photo img{object-position:50% 50%}.button{border:1px solid var(--green);background:var(--green);color:white;padding:17px 30px;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.14em;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .2s}.button:hover{background:#37694e}.button.outline{background:transparent;color:var(--green)}.button.outline:hover{background:var(--sage)}.hero-actions{display:flex;flex-wrap:wrap;gap:12px}.micro{margin-top:28px;font-size:11px;letter-spacing:.08em;color:#647569}.intro{padding:33px 5%;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.intro-inner{max-width:1250px;margin:auto;display:flex;justify-content:space-around;gap:25px;flex-wrap:wrap}.intro span{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--green)}.section{padding:100px 5%}.wrap{max-width:1330px;margin:auto}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:43px}.section-title{font:normal clamp(38px,5vw,67px)/1.12 'DM Serif Display',serif;margin:10px 0;color:var(--green)}.section-note{max-width:300px;line-height:1.75;font-size:13px;color:#647166}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.product{min-width:0}.gallery{background:#e9e6df;position:relative;overflow:hidden;aspect-ratio:4/4.65}.gallery img{object-fit:contain;background:#e9e6df;transition:opacity .2s}.gallery .gallery-controls{position:absolute;bottom:14px;right:14px;display:flex;gap:5px}.gallery-controls button{border:0;background:rgba(244,239,229,.95);width:37px;height:37px;font-size:19px;color:var(--green)}.thumbs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 5px;scrollbar-width:thin}.thumb{flex:0 0 54px;height:59px;border:1px solid transparent;padding:0;background:#e9e6df;opacity:.66}.thumb.active{border-color:var(--green);opacity:1}.thumb img{object-fit:cover}.product-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:17px}.product h3{font:normal 29px 'DM Serif Display',serif;color:var(--green);margin:0}.product-price{font-size:18px;font-weight:600}.product-desc{font-size:13px;line-height:1.8;min-height:45px;margin:13px 0 19px;color:#566458}.product label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;margin:0 0 10px}.packs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}.pack{padding:9px 12px;border:1px solid #b9c3b7;background:transparent;font-size:11px;color:var(--green)}.pack.selected{background:var(--green);color:white;border-color:var(--green)}.add{width:100%}.detail-link{margin-top:10px;display:block;font-size:11px;color:#66776b}.editorial{display:grid;grid-template-columns:1fr 1fr;background:var(--sage);min-height:540px}.editorial-img{height:100%;max-height:680px}.editorial-img img{object-position:center}.editorial-copy{padding:10% 13%;display:flex;flex-direction:column;justify-content:center}.editorial-copy h2{font:normal clamp(39px,4.4vw,67px)/1.1 'DM Serif Display',serif;color:var(--green);margin:16px 0 25px}.editorial-copy p{font-size:15px;line-height:1.95;max-width:500px}.editorial-copy a{align-self:flex-start;margin-top:16px}.benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.benefit{padding-top:20px;border-top:1px solid var(--green)}.benefit h3{font:normal 24px 'DM Serif Display',serif;color:var(--green);margin:0 0 12px}.benefit p{font-size:13px;line-height:1.85;color:#5a695e}.refill-section{background:#e7e9df}.refill-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:7%;align-items:center}.refill-grid figure{margin:0;aspect-ratio:1.3;overflow:hidden}.refill-grid figure img{object-fit:cover}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:30px 0}.step{border-top:1px solid #9cac9d;padding-top:12px;font-size:12px;line-height:1.7}.step b{display:block;font:normal 25px 'DM Serif Display',serif;color:var(--green)}.story{background:var(--green);color:var(--cream);padding:100px 5%}.story-inner{max-width:950px;margin:auto;text-align:center}.story .eyebrow,.story .section-title{color:var(--cream)}.story p{font-size:16px;line-height:2;max-width:760px;margin:24px auto}.story .button{background:var(--cream);color:var(--green);border-color:var(--cream)}.faq{max-width:840px;margin:auto}.faq details{border-bottom:1px solid var(--line);padding:22px 0}.faq summary{cursor:pointer;font:normal 20px 'DM Serif Display',serif;color:var(--green)}.faq p{font-size:14px;line-height:1.85;color:#58665c}.footer{padding:65px 5% 35px;background:#e5e6dc}.footer-inner{max-width:1330px;margin:auto;display:flex;justify-content:space-between;gap:35px;flex-wrap:wrap}.footer p,.footer a{font-size:12px;line-height:1.8}.footer-links{display:flex;gap:24px;flex-wrap:wrap}.footer-bottom{max-width:1330px;margin:55px auto 0;padding-top:18px;border-top:1px solid #c9d0c3;font-size:11px;color:#6a7569}.drawer-backdrop{position:fixed;inset:0;background:rgba(20,33,25,.4);z-index:80;display:none}.drawer-backdrop.show{display:block}.drawer{position:fixed;right:0;top:0;bottom:0;width:min(450px,100%);background:var(--cream);z-index:90;transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column;padding:26px}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between}.drawer-head h2{font:normal 30px 'DM Serif Display',serif;color:var(--green);margin:0}.close{border:0;background:none;font-size:30px;color:var(--green)}.cart-items{overflow:auto;flex:1;margin:25px 0}.cart-item{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}.cart-item img{width:75px;height:85px;object-fit:cover}.cart-info{flex:1;font-size:13px}.cart-info strong{display:block;font:normal 20px 'DM Serif Display',serif;color:var(--green)}.cart-info button{background:none;border:0;text-decoration:underline;padding:8px 0;color:#68796a;font-size:11px}.cart-summary{border-top:1px solid var(--line);padding-top:20px}.progress{height:4px;background:#d4d9cd;margin:13px 0}.progress div{height:100%;background:var(--green);width:0;transition:width .2s}.total{display:flex;justify-content:space-between;font-weight:700;margin:15px 0}.notice{font-size:12px;line-height:1.7;color:#5f6c60}.drawer .button{width:100%}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:13px 22px;z-index:100;display:none;font-size:13px}@media(max-width:980px){.hero{grid-template-columns:1fr 1fr;min-height:500px}.hero-photo{min-height:490px}.products{gap:15px}.product h3{font-size:23px}.editorial-copy{padding:9%}.benefits{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.header-inner{padding:15px 5%}.logo{font-size:27px}.nav{gap:16px}.nav a{font-size:10px}.nav a:nth-child(2){display:none}.hero{display:flex;flex-direction:column-reverse}.hero-photo{min-height:0;height:390px}.hero-copy{padding:48px 7% 65px}.hero h1{font-size:75px}.hero p{font-size:15px}.section{padding:70px 5%}.section-head{display:block}.section-note{margin-top:10px}.products{grid-template-columns:1fr;gap:55px;max-width:500px;margin:auto}.gallery{aspect-ratio:4/4}.product-desc{min-height:0}.editorial{grid-template-columns:1fr}.editorial-img{height:360px}.editorial-copy{padding:55px 7%}.benefits{gap:22px}.refill-grid{grid-template-columns:1fr}.refill-grid figure{order:-1}.story{padding:70px 7%}.story p{font-size:14px}.footer-inner{display:block}.footer-links{margin-top:20px}.steps{gap:8px}.step{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
-        /* ══ HEADER ══ */
-        .header {
-            position:fixed; top:0; left:0; right:0;
-            padding:1.8rem 4rem; display:flex; justify-content:space-between; align-items:center;
-            z-index:1000; transition:all .4s; background:transparent; margin-top:2.5rem;
-        }
-        .header.scrolled {
-            background:rgba(242,235,227,.96); backdrop-filter:blur(12px);
-            box-shadow:0 1px 20px rgba(0,0,0,.04); padding:1.3rem 4rem; margin-top:0;
-        }
-        .logo{font-family:'Dancing Script',cursive;font-size:2rem;color:var(--forest);text-decoration:none;font-weight:700;transition:opacity .3s}
-        .logo:hover{opacity:.8}
-        .nav-links{display:flex;gap:2.5rem;list-style:none}
-        .nav-link{color:var(--forest);text-decoration:none;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;font-weight:400;transition:color .3s;position:relative}
-        .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1.5px;background:var(--sage);transition:width .3s}
-        .nav-link:hover{color:var(--sage-dark)}
-        .nav-link:hover::after{width:100%}
+/* THE ATELIER EDITION — refined art direction layered over original functionality */
+:root{--cream:#F4EFE5;--sage:#D4DDCF;--green:#28523F;--terra:#C77C63;--blue:#9BB9D6;--ink:#263a30;--line:#dcd8cd}
+body{background:#f4efe5;color:#263a30}
+.announcement{background:#294c3b;color:#f9f5eb;padding:12px 16px;font-size:10px;letter-spacing:.24em;font-weight:500}
+.header{background:rgba(250,247,240,.95);backdrop-filter:blur(16px);border-bottom:1px solid #e5e0d6}
+.header-inner{max-width:1600px;padding:21px 5.5%}
+.logo{font-size:33px}
+.nav a,.bag-btn{font-size:10px;letter-spacing:.19em;font-weight:600}
+.hero{grid-template-columns:42% 58%;max-width:none;min-height:680px;background:#f7f2e9}
+.hero-copy{padding:90px 8% 100px 13%;position:relative;background:linear-gradient(125deg,#f8f4ec 0%,#f3efe6 77%,#eff0e8 100%)}
+.hero .eyebrow{letter-spacing:.24em;font-size:10px;color:#536a56}
+.hero h1{font-size:clamp(78px,8.5vw,140px);margin:30px 0 36px;letter-spacing:-.035em}
+.hero p{font-size:clamp(16px,1.3vw,19px);line-height:1.9;max-width:400px;font-weight:400;color:#435147}
+.hero-photo{min-height:680px;background:#e8e1d5}
+.hero-photo img{object-fit:cover;filter:none;object-position:center center}
+.button{padding:19px 30px;font-size:10px;letter-spacing:.19em;font-weight:600;transition:all .25s ease}
+.button:hover{transform:translateY(-2px);background:#1e3d2f}
+.button.outline{border-color:#a6afa1;background:transparent}
+.micro{margin-top:38px;color:#7b8377;letter-spacing:.1em}
+.intro{background:#f9f6ee;padding:27px 5%;border-color:#e3e1d8}
+.intro span{font-size:10px;letter-spacing:.19em;font-weight:500}
+.section{padding:clamp(80px,9vw,145px) 5.5%}
+#shop{background:linear-gradient(180deg,#f9f6ef 0%,#f4efe5 63%,#f0efe8 100%)}
+.section-head{margin-bottom:56px}
+.section-title{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacing:-.025em;font-size:clamp(44px,5.5vw,78px);line-height:1.07}
+.section-note{font-size:14px;line-height:1.9;color:#667268}
+.products{gap:clamp(16px,2.5vw,36px)}
+.product{background:transparent}
+.gallery{aspect-ratio:4/4.8;background:#eae8e1;box-shadow:0 12px 40px rgba(35,53,41,.035)}
+.gallery img{background:#eae8e1;filter:none}
+.gallery-controls button{border:1px solid #ddd8ce!important;background:#f9f6ef!important;color:#28523f!important}
+.product h3{font-family:'DM Serif Display',Georgia,serif!important;font-weight:400!important;font-size:clamp(25px,2.3vw,34px)!important;letter-spacing:-.02em}
+.product .button{box-shadow:none}
+.editorial{background:linear-gradient(115deg,#dce4d9 0%,#e9e9dc 48%,#f5f0e7 100%)}
+.refill-section{background:linear-gradient(155deg,#f5f0e7 0%,#e5e9e3 65%,#dce4e2 100%)}
+.story{background:#2b4c3b;color:#f8f3e8}
+.story .section-title,.story h2{color:#f8f3e8}
+#faq{background:linear-gradient(180deg,#f5f0e7,#f9f6f0)}
+.footer{background:#203d30}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.hero-copy{padding:70px 7% 65px}.hero-photo{min-height:420px;max-height:650px}.hero h1{font-size:clamp(72px,16vw,120px)}.section{padding:75px 6%}.section-title{font-size:clamp(40px,9vw,62px)}}
+@media(max-width:480px){.hero-photo{min-height:350px}.header-inner{padding:16px 5%}.nav{gap:12px}.nav a{font-size:9px}.logo{font-size:28px}.hero-copy{padding:58px 7%}.hero h1{margin:22px 0}.intro{padding:22px 5%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
-        /* ══ HERO ══ */
-        .hero{min-height:88vh;display:flex;align-items:center;justify-content:center;padding:8rem 2rem 5rem;position:relative;overflow:hidden}
-        .hero-image-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.1;z-index:0}
-        .hero-deco{position:absolute;border-radius:60% 40% 50% 50%/50% 60% 40% 50%;opacity:.06;z-index:0}
-        .hero-deco-1{width:450px;height:450px;background:var(--sage);top:-80px;right:-120px;animation:float1 16s ease-in-out infinite}
-        .hero-deco-2{width:300px;height:300px;background:var(--gold);bottom:-60px;left:-80px;border-radius:40% 60% 55% 45%/55% 40% 60% 45%;animation:float2 20s ease-in-out infinite}
-        @keyframes float1{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-20px,15px) rotate(5deg)}}
-        @keyframes float2{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(15px,-20px) rotate(-5deg)}}
-        .hero-content{text-align:center;max-width:620px;position:relative;z-index:2}
-        .hero-eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sage-dark);font-weight:500;margin-bottom:1.2rem;opacity:0;animation:fadeUp .8s .2s ease forwards}
-        .brand-name{font-family:'Dancing Script',cursive;font-size:clamp(4.2rem,11vw,7.5rem);font-weight:700;color:var(--forest);margin-bottom:1.5rem;line-height:.95;text-shadow:0 3px 12px rgba(62,90,74,.12);opacity:0;animation:fadeUp .9s .35s ease forwards}
-        .tagline{font-size:clamp(1rem,2vw,1.1rem);color:var(--charcoal);font-weight:300;margin-bottom:3rem;line-height:1.85;opacity:0;animation:fadeUp .9s .5s ease forwards}
-        .hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .9s .65s ease forwards}
-        @keyframes fadeUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
-        .hero-cta{display:inline-block;padding:1.2rem 3.8rem;background:var(--forest);color:var(--white);text-decoration:none;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase;font-weight:600;transition:all .35s;border-radius:50px;box-shadow:0 6px 25px rgba(62,90,74,.3)}
-        .hero-cta:hover{background:var(--sage-dark);transform:translateY(-3px);box-shadow:0 10px 35px rgba(62,90,74,.4)}
-        .hero-cta-ghost{display:inline-block;padding:1.2rem 3.2rem;background:transparent;color:var(--forest);text-decoration:none;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase;font-weight:600;border:1.5px solid var(--forest);border-radius:50px;transition:all .35s}
-        .hero-cta-ghost:hover{background:var(--forest);color:var(--white);transform:translateY(-3px)}
+/* Studio-light product presentation — no dark shadows or heavy filters */
+.gallery{border-radius:19px!important;overflow:hidden!important;background:#f7f4ef!important;box-shadow:none!important;border:1px solid rgba(40,82,63,.07)!important;position:relative}
+.gallery>img{border-radius:19px!important;filter:brightness(1.09) contrast(1.035) saturate(.97)!important;background:#f7f4ef!important;box-shadow:none!important}
+.thumbs .thumb{border-radius:10px!important;overflow:hidden!important;box-shadow:none!important;background:#f7f4ef!important}
+.thumbs img{border-radius:9px!important;filter:brightness(1.08) contrast(1.025)!important}
+.product-detail{font-size:11px;letter-spacing:.15em;font-weight:650;color:#28523f;margin:7px 0 12px;text-transform:uppercase}
+.product-desc{margin-top:0}
+.product .gallery-controls button{box-shadow:none!important}
+@media(max-width:650px){.gallery{border-radius:14px!important}.gallery>img{border-radius:14px!important}}
 
-        /* ══ TRUST ══ */
-        .trust-badges{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;padding:3rem 2rem;background:var(--white);border-top:1px solid rgba(0,0,0,.03);border-bottom:1px solid rgba(0,0,0,.03)}
-        .trust-badge{text-align:center;max-width:190px;padding:1.8rem 1.2rem;border-radius:16px;background:linear-gradient(145deg,rgba(242,235,227,.4),rgba(232,238,240,.3));transition:all .35s}
-        .trust-badge:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(0,0,0,.06)}
-        .trust-badge-icon{font-size:2.2rem;margin-bottom:.7rem}
-        .trust-badge-title{font-size:.82rem;font-weight:600;color:var(--forest);margin-bottom:.3rem;letter-spacing:.04em}
-        .trust-badge-text{font-size:.73rem;color:var(--sage-dark);line-height:1.5}
+/* FINAL STUDIO FINISH — seamless, rounded photographs with no artificial shadows */
+:root{--studio:#f8f6f1}
+/* The actual photo is clipped, not merely its outer card. */
+.product .gallery{aspect-ratio:4/5!important;border-radius:30px!important;overflow:hidden!important;background:var(--studio)!important;box-shadow:none!important;border:0!important;filter:none!important}
+.product .gallery>img{width:100%!important;height:100%!important;display:block!important;object-fit:contain!important;object-position:center!important;border-radius:30px!important;clip-path:inset(0 round 30px)!important;box-shadow:none!important;filter:brightness(1.045) contrast(1.015) saturate(.98)!important}
+.product .thumbs .thumb{border-radius:16px!important;overflow:hidden!important;background:var(--studio)!important;box-shadow:none!important}
+.product .thumbs .thumb img{border-radius:16px!important;clip-path:inset(0 round 16px)!important;box-shadow:none!important;filter:brightness(1.045) contrast(1.015) saturate(.98)!important}
+/* Remove the fake floating-card effect across the store. */
+.product,.product:hover,.gallery-controls button,.product .button,.product .button:hover,.product .contents-note,.cart-item,.drawer,.editorial-img,.refill-grid figure{box-shadow:none!important;text-shadow:none!important}
+.product:hover,.product .button:hover{transform:none!important}
+.product .gallery-controls button{border-radius:50%!important;box-shadow:none!important}
+.editorial-img,.editorial-img img,.refill-grid figure,.refill-grid figure img{border-radius:26px!important;overflow:hidden!important;box-shadow:none!important}
+/* Keep the existing hero untouched. */
+@media(max-width:700px){.product .gallery,.product .gallery>img{border-radius:23px!important}.product .gallery>img{clip-path:inset(0 round 23px)!important}.product .thumbs .thumb,.product .thumbs .thumb img{border-radius:12px!important}}
 
-        /* ══ PRODUCTS ══ */
-        .product-section{padding:5rem 2rem;max-width:1300px;margin:0 auto}
-        .section-title{font-family:'Dancing Script',cursive;font-size:clamp(2.5rem,5vw,3.2rem);color:var(--forest);text-align:center;margin-bottom:3.5rem;font-weight:700}
-        .products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2.5rem;max-width:1100px;margin:0 auto}
-        .product-card{background:var(--white);padding:2.5rem 2rem;text-align:center;box-shadow:0 4px 25px rgba(0,0,0,.05);transition:all .35s cubic-bezier(.4,0,.2,1);border-radius:20px;border:2px solid var(--cream);position:relative}
-        .product-card:hover{transform:translateY(-8px);box-shadow:0 16px 50px rgba(0,0,0,.10);border-color:var(--sage)}
-        .product-card.featured{border-color:var(--sage)}
-        .product-card.featured::before{content:'Best Value';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--forest),var(--sage-dark));color:var(--white);padding:.35rem 1.2rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;border-radius:20px;white-space:nowrap}
-        .product-image{width:100%;height:250px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--cream-light),var(--blue-tint));padding:1.5rem;margin-bottom:1.5rem;border-radius:14px}
-        .product-image img{max-width:100%;max-height:100%;object-fit:contain}
-        .product-name{font-family:'Dancing Script',cursive;font-size:1.7rem;color:var(--forest);margin-bottom:.6rem;font-weight:700}
-        .product-intro{font-size:.88rem;color:var(--charcoal);margin-bottom:.8rem;font-weight:400}
-        .product-description{font-size:.82rem;color:var(--sage-dark);margin-bottom:1.5rem;line-height:1.7;font-weight:300}
-        .price-box{margin:1.5rem 0;padding:1.2rem;background:linear-gradient(135deg,var(--cream-light),rgba(242,235,227,.5));border-radius:12px}
-        .price{font-size:2rem;font-weight:600;color:var(--forest);margin-bottom:.2rem}
-        .price-note{font-size:.78rem;color:var(--sage-dark)}
-        .buy-btn{padding:1.05rem 2rem;background:var(--forest);color:var(--white);border:none;text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;cursor:pointer;font-weight:600;width:100%;text-decoration:none;display:inline-block;transition:all .3s;border-radius:50px;box-shadow:0 4px 15px rgba(62,90,74,.25);font-family:'Montserrat',sans-serif}
-        .buy-btn:hover{background:var(--sage-dark);transform:translateY(-3px);box-shadow:0 8px 25px rgba(62,90,74,.35)}
 
-        /* ══ REVIEWS ══ */
-        .reviews-section{padding:5rem 2rem;background:linear-gradient(180deg,var(--cream-light),var(--white))}
-        .reviews-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
-        .review-card{background:var(--white);padding:2rem;border-radius:16px;box-shadow:0 3px 15px rgba(0,0,0,.04);border:1px solid rgba(0,0,0,.04);transition:transform .3s}
-        .review-card:hover{transform:translateY(-3px)}
-        .review-stars{color:var(--gold);font-size:.95rem;margin-bottom:1rem;letter-spacing:2px}
-        .review-text{font-size:.9rem;color:var(--charcoal);line-height:1.7;font-weight:300;font-style:italic;margin-bottom:1rem}
-        .review-author{font-size:.75rem;color:var(--sage-dark);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-        .review-form-wrapper{max-width:550px;margin:3rem auto 0;text-align:center}
-        .review-form-title{font-family:'Dancing Script',cursive;font-size:1.6rem;color:var(--forest);margin-bottom:1.5rem}
-        .review-form{display:flex;flex-direction:column;gap:.8rem}
-        .review-input,.review-textarea{padding:.9rem 1.2rem;border:2px solid var(--cream);border-radius:10px;font-family:'Montserrat',sans-serif;font-size:.88rem;transition:border-color .3s;background:var(--white);color:var(--charcoal)}
-        .review-input:focus,.review-textarea:focus{outline:none;border-color:var(--sage)}
-        .review-textarea{resize:vertical;min-height:100px}
-        .review-row{display:flex;gap:.8rem}
-        .review-row>*{flex:1}
-        .star-select{display:flex;gap:.3rem;justify-content:center;margin-bottom:.3rem}
-        .star-select span{font-size:1.6rem;cursor:pointer;color:var(--cream);transition:color .2s}
-        .star-select span.active,.star-select span:hover{color:var(--gold)}
-        .review-submit{padding:1rem 2rem;background:var(--forest);color:var(--white);border:none;border-radius:50px;font-family:'Montserrat',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s}
-        .review-submit:hover{background:var(--sage-dark);transform:translateY(-2px)}
-
-        /* ══ NEWSLETTER ══ */
-        .newsletter-section{padding:5rem 2rem;background:linear-gradient(135deg,var(--forest),#2D4A38);color:var(--white);text-align:center;position:relative;overflow:hidden}
-        .newsletter-section::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:rgba(156,184,163,.08);top:-150px;right:-100px}
-        .newsletter-content{max-width:600px;margin:0 auto;position:relative}
-        .newsletter-title{font-family:'Dancing Script',cursive;font-size:2.8rem;margin-bottom:1rem;color:var(--white)}
-        .newsletter-text{font-size:.95rem;margin-bottom:2rem;color:var(--sage);line-height:1.7}
-        .nl-form{display:flex;gap:.5rem;max-width:500px;margin:0 auto}
-        .nl-input{flex:1;padding:1rem 1.5rem;border:2px solid rgba(156,184,163,.4);background:rgba(255,255,255,.08);color:var(--white);font-size:.9rem;font-family:'Montserrat',sans-serif;border-radius:50px;outline:none;transition:border-color .3s}
-        .nl-input:focus{border-color:var(--sage)}
-        .nl-input::placeholder{color:rgba(255,255,255,.5)}
-        .nl-btn{padding:1rem 2rem;background:var(--sage);color:var(--forest);border:none;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;cursor:pointer;white-space:nowrap;border-radius:50px;font-family:'Montserrat',sans-serif;transition:all .3s}
-        .nl-btn:hover{background:var(--sage-dark);color:var(--white);transform:translateY(-2px)}
-        .nl-msg{margin-top:1rem;font-size:.88rem}
-
-        /* ══ FAQ ══ */
-        .faq-section{padding:5rem 2rem;background:var(--white)}
-        .faq-content{max-width:800px;margin:0 auto}
-        .faq-item{border-bottom:1px solid var(--cream)}
-        .faq-question{font-size:1.05rem;font-weight:600;color:var(--forest);padding:1.5rem 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:color .3s}
-        .faq-question:hover{color:var(--sage-dark)}
-        .faq-question::after{content:'+';font-size:1.4rem;font-weight:300;color:var(--sage);flex-shrink:0;margin-left:1rem}
-        .faq-item.open .faq-question::after{content:'−'}
-        .faq-answer{font-size:.92rem;color:var(--charcoal);line-height:1.8;font-weight:300;max-height:0;overflow:hidden;transition:max-height .4s,padding .4s;padding:0}
-        .faq-item.open .faq-answer{max-height:300px;padding:0 0 1.5rem}
-
-        /* ══ STORY ══ */
-        .story-section{padding:5rem 2rem;background:linear-gradient(180deg,rgba(255,255,255,.5),var(--white) 50%,rgba(255,255,255,.5))}
-        .story-content{max-width:750px;margin:0 auto;text-align:center}
-        .story-text{font-size:1rem;line-height:1.9;color:var(--charcoal);margin-bottom:1.5rem;font-weight:300}
-        .divider{width:60px;height:2px;background:var(--sage);margin:2rem auto}
-
-        /* ══ FOOTER ══ */
-        .footer{background:var(--forest);color:var(--cream);padding:3.5rem 2rem 2rem;text-align:center}
-        .footer-brand{font-family:'Dancing Script',cursive;font-size:2.2rem;margin-bottom:.8rem;font-weight:700}
-        .footer-tagline{font-size:.85rem;color:var(--sage);margin-bottom:1.5rem}
-        .social-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--cream);text-decoration:none;font-size:.85rem;padding:.8rem 1.5rem;border:1.5px solid var(--sage-dark);transition:all .3s;border-radius:50px}
-        .social-link:hover{color:var(--white);border-color:var(--sage);background:rgba(156,184,163,.1);transform:translateY(-2px)}
-        .copyright{font-size:.73rem;color:var(--sage);margin-top:2rem}
-
-        /* ══ BACK TO TOP ══ */
-        .back-to-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;background:var(--forest);color:var(--white);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:all .3s;z-index:500;box-shadow:0 4px 15px rgba(0,0,0,.15)}
-        .back-to-top.visible{opacity:1;transform:translateY(0)}
-        .back-to-top:hover{background:var(--sage-dark);transform:translateY(-2px)}
-
-        /* ══ POPUP ══ */
-        .popup-overlay{position:fixed;inset:0;background:rgba(30,40,34,.55);backdrop-filter:blur(4px);z-index:9999;display:none}
-        .popup-overlay.active{display:block}
-        .welcome-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);background:var(--white);padding:2.8rem 2.5rem;max-width:460px;width:92%;z-index:10000;box-shadow:0 25px 80px rgba(0,0,0,.18);text-align:center;display:none;border-radius:24px;border:2px solid var(--sage);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1)}
-        .welcome-popup.active{display:block;opacity:1;transform:translate(-50%,-50%) scale(1)}
-        .popup-close{position:absolute;top:.8rem;right:1rem;background:none;border:none;font-size:1.6rem;color:var(--charcoal);cursor:pointer;padding:.5rem;line-height:1;width:36px;height:36px;border-radius:50%;transition:all .3s}
-        .popup-close:hover{background:var(--cream-light);color:var(--forest)}
-        .popup-title{font-family:'Dancing Script',cursive;font-size:2.4rem;color:var(--forest);margin-bottom:.6rem}
-        .popup-text{font-size:.95rem;color:var(--charcoal);margin-bottom:1.2rem;line-height:1.6;font-weight:300}
-        .popup-code{background:linear-gradient(135deg,var(--sage),var(--sage-dark));color:var(--white);padding:.9rem 2.2rem;font-size:1.6rem;font-weight:600;letter-spacing:.15em;margin-bottom:1.2rem;display:inline-block;border-radius:12px}
-        .popup-subtext{font-size:.82rem;color:var(--sage-dark);margin-bottom:1.2rem}
-        .popup-email{width:100%;padding:13px 16px;border:2px solid var(--cream);border-radius:10px;font-size:.92rem;margin-bottom:.6rem;font-family:'Montserrat',sans-serif;transition:border-color .3s;color:var(--charcoal)}
-        .popup-email:focus{outline:none;border-color:var(--sage)}
-        .popup-email::placeholder{color:#aaa}
-        .popup-btn{display:block;width:100%;padding:13px 28px;background:var(--forest);color:var(--white);border-radius:50px;font-weight:600;letter-spacing:.08em;text-align:center;transition:all .3s;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:.85rem;box-shadow:0 4px 15px rgba(62,90,74,.2)}
-        .popup-btn:hover{background:var(--sage-dark);transform:translateY(-2px)}
-        .popup-dismiss{display:inline-block;margin-top:.6rem;font-size:.73rem;color:var(--sage-dark);text-decoration:underline;background:none;border:none;cursor:pointer;font-family:'Montserrat',sans-serif}
-        .popup-success{display:none}
-        .popup-success h3{font-family:'Dancing Script',cursive;font-size:2rem;color:var(--forest);margin-bottom:.5rem}
-        .popup-success p{font-size:.92rem;color:var(--charcoal);font-weight:300;line-height:1.6}
-        .popup-error{color:#c0392b;font-size:.82rem;margin-top:.5rem;display:none}
-
-        /* ══ RESPONSIVE ══ */
-        @media(max-width:968px){
-            .products-grid,.reviews-grid{grid-template-columns:1fr;max-width:420px}
-            .trust-badges{gap:1.5rem}
-            .review-row{flex-direction:column}
-            .nl-form{flex-direction:column}
-        }
-        @media(max-width:768px){
-            .shipping-banner{font-size:.72rem;padding:.6rem 1rem}
-            .header{padding:1.2rem 1.5rem;margin-top:2.2rem}
-            .header.scrolled{margin-top:0;padding:1rem 1.5rem}
-            .logo{font-size:1.5rem}
-            .nav-links{gap:1rem}
-            .nav-link{font-size:.65rem}
-            .hero{padding:6rem 1.5rem 3rem;min-height:75vh}
-            .hero-deco{display:none}
-            .product-section,.story-section,.newsletter-section,.faq-section,.reviews-section{padding:3.5rem 1.5rem}
-        }
-    </style>
-</head>
-<body>
-
-<!-- ══ POPUP ══ -->
-<div class="popup-overlay" id="popupOverlay"></div>
-<div class="welcome-popup" id="welcomePopup">
-    <button class="popup-close" id="popupClose">×</button>
-    <div id="popupFormContent">
-        <div style="font-size:2rem;margin-bottom:.5rem">🌿</div>
-        <h2 class="popup-title">Welcome!</h2>
-        <p class="popup-text">Get 10% off your first order of $25 or more</p>
-        <div class="popup-code">WELCOME10</div>
-        <p class="popup-subtext">Join our community for exclusive tips and offers</p>
-        <!--
-        ═══════════════════════════════════════════
-        FORMSPREE SETUP (takes 30 seconds):
-        1. Go to https://formspree.io
-        2. Enter YOUR email address (e.g. hello@getfancyfloss.com)
-        3. They'll give you an endpoint like: https://formspree.io/f/xyzABCDE
-        4. Replace the action URL below with YOUR endpoint
-        5. Do the same for the newsletter form further down
-        That's it! Emails go straight to your inbox.
-        ═══════════════════════════════════════════
-        -->
-        <form id="popupForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-            <input type="hidden" name="_subject" value="New Fancy Floss Signup (Popup)">
-            <input type="hidden" name="_captcha" value="false">
-            <input type="email" name="email" id="popupEmail" class="popup-email" placeholder="Enter your email" required>
-            <button type="submit" class="popup-btn">Get First Access ✨</button>
-            <div class="popup-error" id="popupError">Please enter a valid email address.</div>
-        </form>
-        <button class="popup-dismiss" id="popupDismiss">No thanks, just browse</button>
-    </div>
-    <div class="popup-success" id="popupSuccess">
-        <div style="font-size:2.5rem;margin-bottom:.5rem">🎉</div>
-        <h3>You're in!</h3>
-        <p>Check your inbox and use code <strong>WELCOME10</strong> at checkout for 10% off.</p>
-    </div>
-</div>
-
-<!-- ══ BANNER ══ -->
-<div class="shipping-banner">✨ FREE SHIPPING ON ORDERS $25+ ✨</div>
-
-<!-- ══ HEADER ══ -->
-<header class="header" id="header">
-    <a href="#" class="logo">Fancy Floss</a>
-    <nav><ul class="nav-links">
-        <li><a href="#product" class="nav-link">Shop</a></li>
-        <li><a href="#reviews" class="nav-link">Reviews</a></li>
-        <li><a href="#faq" class="nav-link">FAQ</a></li>
-        <li><a href="#story" class="nav-link">Our Story</a></li>
-    </ul></nav>
-</header>
-
-<!-- ══ HERO ══ -->
-<section class="hero">
-    <div class="hero-deco hero-deco-1"></div>
-    <div class="hero-deco hero-deco-2"></div>
-    <img src="Complete-Bundle.PNG" alt="Fancy Floss - Sustainable dental floss" class="hero-image-bg">
-    <div class="hero-content">
-        <div class="hero-eyebrow">Sustainable oral care from San Francisco</div>
-        <h1 class="brand-name">Fancy Floss</h1>
-        <p class="tagline">Soft, sustainable floss made from recycled plastic that feels luxurious on your teeth and gums</p>
-        <div class="hero-buttons">
-            <a href="#product" class="hero-cta">Shop Now</a>
-            <a href="#story" class="hero-cta-ghost">Our Story</a>
-        </div>
-    </div>
-</section>
-
-<!-- ══ TRUST ══ -->
-<section class="trust-badges">
-    <div class="trust-badge"><div class="trust-badge-icon">🇮🇹</div><div class="trust-badge-title">Made in Italy</div><div class="trust-badge-text">Crafted with quality and care</div></div>
-    <div class="trust-badge"><div class="trust-badge-icon">♻️</div><div class="trust-badge-title">Recycled Plastic</div><div class="trust-badge-text">Sustainable materials that reduce waste</div></div>
-    <div class="trust-badge"><div class="trust-badge-icon">🦷</div><div class="trust-badge-title">Developed by a Dentist</div><div class="trust-badge-text">Designed for optimal oral health</div></div>
-    <div class="trust-badge"><div class="trust-badge-icon">🔄</div><div class="trust-badge-title">Refillable Design</div><div class="trust-badge-text">Less waste, more care</div></div>
-</section>
-
-<!-- ══ PRODUCTS ══ -->
-<section class="product-section" id="product">
-    <h2 class="section-title">Shop</h2>
-    <div class="products-grid">
-        <div class="product-card">
-            <div class="product-image"><img src="Refillable Container Front.jpg" alt="Fancy Floss Starter"></div>
-            <h3 class="product-name">The Starter</h3>
-            <p class="product-intro">Soft, sustainable, and oh‑so‑fancy.</p>
-            <p class="product-description">Refillable floss that glides like silk. Made from recycled plastic with mint‑waxed floss. One month supply.</p>
-            <div class="price-box"><div class="price">$8.99</div><div class="price-note">1 month supply</div></div>
-            <a href="https://fancy-floss-2.myshopify.com/products/the-starter" class="buy-btn">Shop Now</a>
-        </div>
-        <div class="product-card featured">
-            <div class="product-image"><img src="Complete-Bundle.PNG" alt="Fancy Floss Complete Bundle"></div>
-            <h3 class="product-name">Complete Bundle</h3>
-            <p class="product-intro">The ultimate eco‑luxury floss experience.</p>
-            <p class="product-description">Everything you need: 1 container + 3 spools of mint‑waxed floss. Three months supply.</p>
-            <div class="price-box"><div class="price">$20.99</div><div class="price-note">3 months supply</div></div>
-            <a href="https://fancy-floss-2.myshopify.com/products/fancy-floss-complete-bundle-floss-2-spool-refill" class="buy-btn">Shop Now</a>
-        </div>
-        <div class="product-card">
-            <div class="product-image"><img src="Refill_Front.PNG" alt="Fancy Floss Eco Refill"></div>
-            <h3 class="product-name">Eco Refill</h3>
-            <p class="product-intro">Keep the fancy going—sustainably.</p>
-            <p class="product-description">Two spools of luxurious waxed mint floss. Fits perfectly in your container. Two months supply.</p>
-            <div class="price-box"><div class="price">$12.99</div><div class="price-note">2 months supply</div></div>
-            <a href="https://fancy-floss-2.myshopify.com/products/fancy-floss-eco-refill-2-spools-30-35-days-each" class="buy-btn">Shop Now</a>
-        </div>
-    </div>
-</section>
-
-<!-- ══ REVIEWS ══ -->
-<section class="reviews-section" id="reviews">
-    <h2 class="section-title">What People Are Saying</h2>
-    <div class="reviews-grid" id="reviewsGrid">
-        <div class="review-card"><div class="review-stars">★★★★★</div><p class="review-text">"Finally a floss that doesn't shred between my teeth! So smooth and the container looks beautiful on my bathroom counter."</p><div class="review-author">— Sarah M., San Francisco</div></div>
-        <div class="review-card"><div class="review-stars">★★★★★</div><p class="review-text">"Love that it's made from recycled plastic. Switched the whole family over. The refill system is so easy."</p><div class="review-author">— Jason L., Oakland</div></div>
-        <div class="review-card"><div class="review-stars">★★★★★</div><p class="review-text">"As a dentist myself, I'm picky about floss. This is genuinely the best I've tried — slides between teeth perfectly."</p><div class="review-author">— Dr. Priya K., DDS</div></div>
-    </div>
-    <div class="review-form-wrapper">
-        <h3 class="review-form-title">Leave a Review</h3>
-        <div class="star-select" id="starSelect"><span data-star="1">★</span><span data-star="2">★</span><span data-star="3">★</span><span data-star="4">★</span><span data-star="5">★</span></div>
-        <form class="review-form" id="reviewForm">
-            <div class="review-row"><input type="text" class="review-input" id="reviewName" placeholder="Your name" required><input type="text" class="review-input" id="reviewLocation" placeholder="City (optional)"></div>
-            <textarea class="review-textarea" id="reviewText" placeholder="Tell us about your experience with Fancy Floss..." required></textarea>
-            <button type="submit" class="review-submit">Submit Review</button>
-        </form>
-        <div id="reviewMessage" style="margin-top:1rem;font-size:.88rem;text-align:center"></div>
-    </div>
-</section>
-
-<!-- ══ NEWSLETTER ══ -->
-<section class="newsletter-section">
-    <div class="newsletter-content">
-        <h2 class="newsletter-title">Join the Fancy Floss Community</h2>
-        <p class="newsletter-text">Get oral care tips from Katie (our dentist!), eco-living advice, and be the first to know about new products.</p>
-        <!-- Same Formspree endpoint — replace YOUR_FORM_ID -->
-        <form id="nlForm" class="nl-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-            <input type="hidden" name="_subject" value="New Fancy Floss Signup (Newsletter)">
-            <input type="hidden" name="_captcha" value="false">
-            <input type="email" name="email" id="nlEmail" class="nl-input" placeholder="Your email address" required>
-            <button type="submit" class="nl-btn">Subscribe</button>
-        </form>
-        <div class="nl-msg" id="nlMsg"></div>
-    </div>
-</section>
-
-<!-- ══ FAQ ══ -->
-<section class="faq-section" id="faq">
-    <div class="faq-content">
-        <h2 class="section-title">Frequently Asked Questions</h2>
-        <div class="faq-item open"><div class="faq-question">Who's behind Fancy Floss?</div><div class="faq-answer">We're Katie, a practicing dentist (Creighton University Dental School, 2020), and Jacquie, a quality assurance professional with a biochemistry background. We spent years working in our respective fields before deciding to tackle the oral care waste problem ourselves.</div></div>
-        <div class="faq-item"><div class="faq-question">How does the refill system work?</div><div class="faq-answer">The container has a side-opening mechanism. Pop it open, swap the spool, close. Takes about 10 seconds. No threading, no tools, no frustration.</div></div>
-        <div class="faq-item"><div class="faq-question">What sets this apart from conventional floss?</div><div class="faq-answer">Italian-manufactured using premium materials engineered not to shred or fragment. The refillable architecture eliminates monthly plastic waste. And the design is minimal enough that you'll actually leave it on your counter.</div></div>
-        <div class="faq-item"><div class="faq-question">What's the sustainability story with the container?</div><div class="faq-answer">Recycled plastic construction, designed for multi-year use. You keep the dispenser indefinitely and only replace the consumable spools — reducing plastic waste by roughly 90% compared to traditional monthly containers.</div></div>
-    </div>
-</section>
-
-<!-- ══ STORY ══ -->
-<section class="story-section" id="story">
-    <div class="story-content">
-        <h2 class="section-title">Our Story</h2>
-        <div class="divider"></div>
-        <p class="story-text">It started at Dolores Park in San Francisco. My friend Katie and I were taking a break, enjoying the weather and a Mission burrito. Our conversation drifted to oral hygiene — as it does when you're friends with a dentist.</p>
-        <p class="story-text">Katie graduated from Creighton University Dental School in 2020 and built her practice in San Francisco. I'm Jacquie — I studied biochemistry and spent years doing quality control stuff across different industries. When a piece of meat got stuck between my teeth, I asked Katie for her professional recommendation on the best floss available.</p>
-        <p class="story-text">As serial flossers, we were both frustrated with the options available in the market. Traditional floss shreds and gets stuck between your teeth. The sustainable options weren't much better. Nothing looked good enough to leave on the bathroom counter. But what really got to us was the floss pick problem — those little plastic Y-shaped picks scattered on sidewalks, parking lots, parks, even at Dolores Park itself. Single-use plastic designed to be thrown away after 30 seconds of use. It's disheartening to see people toss them on the ground so carelessly, adding to the 3 billion floss picks that end up in landfills and oceans every year.</p>
-        <div class="divider"></div>
-        <p class="story-text">We identified the problem: the overuse of plastics in oral care and the throwaway culture of single-use floss picks. Katie knew what patients actually needed from her years treating them. My background in quality control gave me some useful perspective on what makes a product work well and last.</p>
-        <p class="story-text">So we made Fancy Floss. A refillable container made from recycled plastic that you use again and again — not a single-use pick you throw on the ground. Luxurious mint-waxed floss from Italy that glides like silk. If we could create something that makes people more cognizant of their plastic usage, maybe we could make a small difference.</p>
-        <p class="story-text" style="font-style:italic;color:var(--sage-dark)">That's it. Just better floss from two friends who got tired of the waste.</p>
-    </div>
-</section>
-
-<!-- ══ FOOTER ══ -->
-<footer class="footer">
-    <div class="footer-brand">Fancy Floss</div>
-    <div class="footer-tagline">Made in Italy. Designed in San Francisco.</div>
-    <div style="margin:2rem 0"><a href="https://instagram.com/fancyfloss415" target="_blank" class="social-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>@fancyfloss415</a></div>
-    <div class="copyright">© 2026 Gaia Health SF LLC. All rights reserved.</div>
-</footer>
-
-<button class="back-to-top" id="backToTop" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
-
+/* Rounded, understated controls throughout the boutique */
+.button, .hero-cta, .buy-btn, .add, #checkout { border-radius:999px !important; box-shadow:none !important; }
+.pack, .gallery-controls button, .thumb { border-radius:999px !important; box-shadow:none !important; }
+.gallery-controls button { overflow:hidden; }
+.button:hover, .pack:hover { box-shadow:none !important; }
+</style><style>
+/* Precise product-gallery geometry: corners apply to the PHOTO, not just its wrapper. */
+.products{align-items:start}
+.product{min-width:0}
+.product .gallery{width:100%;aspect-ratio:4 / 5;overflow:hidden!important;border-radius:24px!important;box-shadow:none!important;background:#f6f3ed!important;border:0!important;isolation:isolate}
+.product .gallery>img{display:block;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:24px!important;clip-path:inset(0 round 24px);filter:brightness(1.055) contrast(1.02) saturate(.98)!important;box-shadow:none!important}
+.product .thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}
+.product .thumbs .thumb{width:100%;aspect-ratio:1/1;min-width:0;border-radius:12px!important;overflow:hidden!important;padding:0!important;box-shadow:none!important;background:#f6f3ed!important}
+.product .thumbs .thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px!important;clip-path:inset(0 round 12px)}
+.product .gallery-controls{z-index:3}
+.product .product-detail{font-size:11px;letter-spacing:.13em;font-weight:650;color:#28523f}
+.product .product-kind{display:inline-flex;align-items:center;gap:7px;margin:16px 0 8px;padding:9px 13px;border-radius:100px;background:#e7ece5;color:#28523f;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.product[data-product="refill"] .product-kind{background:#e8eef3;color:#37546b}
+.product .contents-note{margin:8px 0 18px;padding:13px 14px;border-left:2px solid #8a9f8d;background:rgba(255,255,255,.43);font-size:12px;line-height:1.65;color:#394c40}
+.product[data-product="refill"] .contents-note{border-left-color:#9bb9d6}
+@media(max-width:650px){.product .gallery,.product .gallery>img{border-radius:18px!important}.product .gallery>img{clip-path:inset(0 round 18px)}.product .thumbs .thumb,.product .thumbs .thumb img{border-radius:9px!important}}
+</style><style>
+.product{text-align:center;display:flex;flex-direction:column;align-items:stretch}.product-top{justify-content:center;flex-wrap:wrap;gap:.6rem}.product-kind,.product-detail,.product-desc,.contents-note{text-align:center}.packs,.thumbs{justify-content:center}.product .add{margin-top:auto}.gallery,.gallery img{border-radius:24px;box-shadow:none!important}.thumb,.thumb img{border-radius:12px;box-shadow:none!important}.button,.pack{border-radius:999px;box-shadow:none!important}
+</style></head><body>
+<div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a><button class="bag-btn" id="open-cart" type="button">Bag (<span id="bag-count">0</span>)</button></nav></div></header>
+<main id="top"><section class="hero"><div class="hero-copy"><span class="eyebrow">Sustainable oral care from San Francisco</span><h1>fancy floss</h1><p>Soft, sustainable floss made from recycled plastic that feels luxurious on your teeth and gums.</p><div class="hero-actions"><a class="button" href="#shop">Shop the collection   ↗</a><a class="button outline" href="#story">Our story</a></div><span class="micro">Designed in San Francisco · Made in Italy</span></div><div class="hero-photo"><img alt="Fancy Floss blue dispenser, mint floss refill spool and packaging in a warm Japandi-inspired setting" fetchpriority="high" src="assets/hero.webp"/></div></section>
+<div class="intro"><div class="intro-inner"><span>Developed by a dentist</span><span>Made in Italy</span><span>Refillable by design</span><span>Designed in San Francisco</span></div></div>
+<section class="section" id="shop"><div class="wrap"><div class="section-head"><div><span class="eyebrow">The collection</span><h2 class="section-title">The everyday essentials.</h2></div><p class="section-note">A beautifully simple ritual. Thoughtfully designed in San Francisco, made in Italy.</p></div><div class="products" id="product-grid"></div></div></section>
+<section class="editorial"><div class="editorial-img"><img alt="Authentic Fancy Floss dispenser, packaging and refill spool photographed together" loading="lazy" src="assets/editorial.webp"/></div><div class="editorial-copy"><span class="eyebrow">Made to be kept</span><h2>Good design makes room for better rituals.</h2><p>A soft mint-waxed floss, a dispenser you can refill, and a little more intention in your everyday routine.</p><p>Keep the case. Replace the spool. Nothing complicated.</p><a class="button outline" href="#refill">See how it works ↗</a></div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div><span class="eyebrow">Considered details</span><h2 class="section-title">Simple, on purpose.</h2></div></div><div class="benefits"><div class="benefit"><h3>Soft waxed mint</h3><p>A pleasant everyday flossing ritual with a fresh mint finish.</p></div><div class="benefit"><h3>Refillable design</h3><p>A reusable case that stays with you; replace the spool when it runs out.</p></div><div class="benefit"><h3>Dentist-developed</h3><p>Created with a practicing dentist who understands everyday oral care.</p></div><div class="benefit"><h3>Italian-made</h3><p>Made in Italy, with a distinctly San Francisco point of view.</p></div></div></div></section>
+<section class="section refill-section" id="refill"><div class="wrap refill-grid"><div><span class="eyebrow">How to refill</span><h2 class="section-title">Keep the case.<br/>Replace the spool.</h2><p class="section-note" style="max-width:470px">The little details make a difference. A refillable dispenser is designed to be used again and again.</p><div class="steps"><div class="step"><b>01</b>Open the dispenser.</div><div class="step"><b>02</b>Replace the empty spool.</div><div class="step"><b>03</b>Thread, close, and floss.</div></div><a class="button" href="#shop">Shop refills ↗</a></div><figure><img alt="Real Fancy Floss dispenser opened to show its refill mechanism" loading="lazy" src="assets/detail.webp"/></figure></div></section>
+<section class="story" id="story"><div class="story-inner"><span class="eyebrow">From San Francisco, with care</span><h2 class="section-title">A little idea from Dolores Park.</h2><p>Fancy Floss began with two friends, a Mission burrito, and a conversation about making flossing feel better. Katie, a dentist, and Jacquie, with a background in biochemistry and quality assurance, wanted something thoughtfully made, easy to refill, and beautiful enough to keep on the counter.</p><p>Born in San Francisco. Made in Italy. Designed for the everyday.</p><a class="button" href="#shop">Discover Fancy Floss ↗</a></div></section>
+<section class="section" id="faq"><div class="faq"><span class="eyebrow">The details</span><h2 class="section-title">A few good questions.</h2><details><summary>What comes with the Starter?</summary><p>One refillable Fancy Floss dispenser with a spool of waxed mint floss.</p></details><details><summary>What is included in the Complete Set?</summary><p>One dispenser with its included floss spool, plus two additional refill spools.</p></details><details><summary>What is in the Eco Refill?</summary><p>Two replacement floss spools for your existing Fancy Floss dispenser. A dispenser is not included.</p></details><details><summary>Where is Fancy Floss made?</summary><p>Fancy Floss is made in Italy and designed in San Francisco.</p></details><details><summary>How much is shipping?</summary><p>U.S. shipping is complimentary on orders of $45 or more. Shipping for smaller orders is calculated at checkout once payment processing is connected.</p></details></div></section></main>
+<footer class="footer"><div class="footer-inner"><div><a class="logo" href="#top">fancy floss</a><p>Sustainable oral care from San Francisco.<br/>Made in Italy. Designed in San Francisco.</p></div><div class="footer-links"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a><a href="https://instagram.com/fancyfloss415" rel="noopener" target="_blank">Instagram</a></div></div><div class="footer-bottom">© 2026 Gaia Health SF LLC. All rights reserved.</div></footer>
+<div class="drawer-backdrop" id="backdrop"></div><aside aria-hidden="true" aria-label="Shopping bag" aria-modal="true" class="drawer" id="drawer" role="dialog"><div class="drawer-head"><h2>Your bag</h2><button aria-label="Close shopping bag" class="close" id="close-cart">×</button></div><div class="cart-items" id="cart-items"></div><div class="cart-summary"><p class="notice" id="shipping-msg"></p><div class="progress"><div id="shipping-progress"></div></div><div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div><button class="button" id="checkout" type="button">Checkout not connected</button><p class="notice">Checkout is not live yet. Connect Stripe before accepting orders. No payment will be taken in this preview.</p></div></aside><div aria-live="polite" id="toast" role="status"></div>
 <script>
-// Header + back to top
-const header=document.getElementById('header'),btt=document.getElementById('backToTop');
-window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.pageYOffset>50);btt.classList.toggle('visible',window.scrollY>500)});
-btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-
-// Smooth scroll
-document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',function(e){e.preventDefault();const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})});
-
-// FAQ accordion
-document.querySelectorAll('.faq-question').forEach(q=>{q.addEventListener('click',()=>{const item=q.parentElement,wasOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));if(!wasOpen)item.classList.add('open')})});
-
-// ── POPUP ──
-const popup=document.getElementById('welcomePopup'),ov=document.getElementById('popupOverlay');
-function openPopup(){popup.classList.add('active');ov.classList.add('active')}
-function closePopup(){popup.classList.remove('active');ov.classList.remove('active')}
-if(!sessionStorage.getItem('ff_popup')){setTimeout(()=>{openPopup();sessionStorage.setItem('ff_popup','1')},3000)}
-document.getElementById('popupClose').addEventListener('click',closePopup);
-document.getElementById('popupDismiss').addEventListener('click',e=>{e.preventDefault();closePopup()});
-ov.addEventListener('click',closePopup);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup()});
-
-// Popup form — Formspree handles submission via AJAX
-document.getElementById('popupForm').addEventListener('submit',async function(e){
-    e.preventDefault();
-    const email=document.getElementById('popupEmail').value.trim();
-    if(!email||!email.includes('@')||!email.includes('.')){document.getElementById('popupError').style.display='block';return}
-    document.getElementById('popupError').style.display='none';
-    const btn=this.querySelector('button[type="submit"]');
-    btn.textContent='Sending...';btn.disabled=true;
-    try{
-        await fetch(this.action,{method:'POST',body:new FormData(this),headers:{'Accept':'application/json'}});
-        document.getElementById('popupFormContent').style.display='none';
-        document.getElementById('popupSuccess').style.display='block';
-        setTimeout(closePopup,4000);
-    }catch(err){
-        document.getElementById('popupError').textContent='Something went wrong. Try again.';
-        document.getElementById('popupError').style.display='block';
-        btn.textContent='Get First Access ✨';btn.disabled=false;
-    }
-});
-
-// Newsletter form — same AJAX approach
-document.getElementById('nlForm').addEventListener('submit',async function(e){
-    e.preventDefault();
-    const email=document.getElementById('nlEmail').value.trim();
-    const msg=document.getElementById('nlMsg');
-    if(!email||!email.includes('@'))return;
-    const btn=this.querySelector('button[type="submit"]');
-    btn.textContent='Sending...';btn.disabled=true;
-    try{
-        await fetch(this.action,{method:'POST',body:new FormData(this),headers:{'Accept':'application/json'}});
-        msg.style.color='#B5D1BA';msg.textContent="✓ You're subscribed! Welcome to the community.";
-        this.reset();
-    }catch(err){
-        msg.style.color='#D64545';msg.textContent='Something went wrong. Try again.';
-    }finally{btn.textContent='Subscribe';btn.disabled=false}
-});
-
-// Star rating
-let rating=5;const stars=document.querySelectorAll('#starSelect span');
-function setStars(n){stars.forEach((s,i)=>s.classList.toggle('active',i<n))}
-setStars(5);
-stars.forEach(s=>{s.addEventListener('click',()=>{rating=+s.dataset.star;setStars(rating)});s.addEventListener('mouseenter',()=>setStars(+s.dataset.star))});
-document.getElementById('starSelect').addEventListener('mouseleave',()=>setStars(rating));
-
-// Review form
-document.getElementById('reviewForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    const name=document.getElementById('reviewName').value.trim(),loc=document.getElementById('reviewLocation').value.trim(),text=document.getElementById('reviewText').value.trim(),msg=document.getElementById('reviewMessage');
-    if(!name||!text)return;
-    const card=document.createElement('div');card.className='review-card';card.style.animation='fadeUp .5s ease forwards';
-    card.innerHTML=`<div class="review-stars">${'★'.repeat(rating)}${'☆'.repeat(5-rating)}</div><p class="review-text">"${text}"</p><div class="review-author">— ${name}${loc?', '+loc:''}</div>`;
-    document.getElementById('reviewsGrid').appendChild(card);
-    this.reset();rating=5;setStars(5);
-    msg.style.color='var(--forest)';msg.textContent='Thank you for your review! 🌿';
-    setTimeout(()=>msg.textContent='',3000);
-});
-</script>
-</body>
-</html>
+const PRODUCTS=[{id:'starter',name:'The Starter',price:8,description:'14 meters of waxed mint floss in your refillable blue dispenser. A beautiful beginning to your daily ritual.',detail:'14 METERS · 1 DISPENSER',photos:['starter','starter2','starter3','starter4','starter5'],packs:[1,2,3,6]},{id:'complete',name:'The Complete Set',price:20,description:'One dispenser with its floss spool, plus two additional refill spools. Everything to get started.',detail:'1 DISPENSER · 3 SPOOLS TOTAL',photos:['complete','complete2','complete3','complete4'],packs:[1]},{id:'refill',name:'Eco Refill',price:12,description:'2 refill spools of waxed mint floss for your existing dispenser. No dispenser included.',detail:'2 REFILL SPOOLS · NO DISPENSER',photos:['refill','refill2','refill3','refill4'],packs:[1,2,3,6]}];
+const IMAGES={"hero": "assets/hero.webp", "starter": "assets/starter.webp", "starter2": "assets/starter2.webp", "starter3": "assets/starter3.webp", "starter4": "assets/starter4.webp", "starter5": "assets/starter5.webp", "complete": "assets/complete.webp", "complete2": "assets/complete2.webp", "complete3": "assets/complete3.webp", "complete4": "assets/complete4.webp", "refill": "assets/refill.webp", "refill2": "assets/refill2.webp", "refill3": "assets/refill3.webp", "refill4": "assets/refill4.webp", "detail": "assets/detail.webp", "detail2": "assets/detail2.webp", "editorial": "assets/editorial.webp"};const cart=[];const selection={};const galleryIndex={};const $=id=>document.getElementById(id);const money=n=>'$'+n.toFixed(2);
+function renderProducts(){ $('product-grid').innerHTML=PRODUCTS.map(p=>{selection[p.id]??=1;galleryIndex[p.id]??=0;return `<article class="product" data-product="${p.id}" id="product-${p.id}"><div class="gallery"><img id="main-${p.id}" src="${IMAGES[p.photos[0]]}" alt="${p.name} — authentic Fancy Floss product photograph" loading="lazy"><div class="gallery-controls"><button type="button" aria-label="Previous ${p.name} photo" data-prev="${p.id}">‹</button><button type="button" aria-label="Next ${p.name} photo" data-next="${p.id}">›</button></div></div><div class="thumbs" id="thumbs-${p.id}" aria-label="${p.name} photo gallery">${p.photos.map((key,i)=>`<button type="button" class="thumb ${i===0?'active':''}" data-photo="${p.id}" data-index="${i}" aria-label="Show photo ${i+1} of ${p.name}"><img src="${IMAGES[key]}" alt="" loading="lazy"></button>`).join('')}</div><div class="product-kind">${p.id==='starter'?'Starter kit · Dispenser included':p.id==='refill'?'Refills only · No dispenser':'Complete ritual · Dispenser + refills'}</div><div class="product-top"><h3>${p.name}</h3><span class="product-price" id="price-${p.id}">${money(p.price)}</span></div><p class="product-detail">${p.detail}</p><p class="product-desc">${p.description}</p><div class="contents-note">${p.id==='starter'?'<strong>What you get:</strong> 1 blue refillable dispenser with 14 meters of floss.':p.id==='refill'?'<strong>What you get:</strong> 2 refill spools for your existing Fancy Floss dispenser. <strong>Dispenser not included.</strong>':'<strong>What you get:</strong> 1 blue dispenser with floss + 2 additional refill spools.'}</div><label>${p.packs.length>1?'Choose your pack':'Includes'}</label><div class="packs">${p.packs.map(n=>`<button type="button" class="pack ${n===1?'selected':''}" data-pack="${p.id}" data-qty="${n}">${p.packs.length===1?'1 Set':n+' Pack'}</button>`).join('')}</div><button class="button add" type="button" data-add="${p.id}">Add to bag &nbsp; +</button><span class="detail-link">${p.id==='refill'?'Two refill spools per pack':p.id==='complete'?'One dispenser + two extra refill spools':'One dispenser with floss per pack'}</span></article>`}).join('')}
+function showPhoto(id,index){const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).src=IMAGES[p.photos[galleryIndex[id]]];document.querySelectorAll(`#thumbs-${id} .thumb`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
+function renderCart(){let subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);$('bag-count').textContent=cart.reduce((s,x)=>s+x.qty,0);$('cart-items').innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-item"><img src="${IMAGES[x.photo]}" alt=""><div class="cart-info"><strong>${x.name}</strong><div>${x.pack} ${x.pack===1?'pack':'packs'} · Qty ${x.qty}</div><div>${money(x.price*x.qty)}</div><button type="button" data-remove="${i}">Remove</button></div></div>`).join(''):'<p class="notice">Your bag is empty. Explore the collection to get started.</p>';$('subtotal').textContent=money(subtotal);$('shipping-msg').textContent=subtotal>=45?'Complimentary U.S. shipping unlocked.':`${money(45-subtotal)} away from complimentary U.S. shipping.`;$('shipping-progress').style.width=Math.min(100,subtotal/45*100)+'%';}
+function toggleCart(open){$('drawer').classList.toggle('open',open);$('backdrop').classList.toggle('show',open);$('drawer').setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':'';if(open)$('close-cart').focus();else $('open-cart').focus()}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2200)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.prev)showPhoto(b.dataset.prev,galleryIndex[b.dataset.prev]-1);if(b.dataset.next)showPhoto(b.dataset.next,galleryIndex[b.dataset.next]+1);if(b.dataset.photo)showPhoto(b.dataset.photo,Number(b.dataset.index));if(b.dataset.pack){selection[b.dataset.pack]=Number(b.dataset.qty);const p=PRODUCTS.find(x=>x.id===b.dataset.pack);$('price-'+p.id).textContent=money(p.price*selection[p.id]);document.querySelectorAll(`[data-pack="${p.id}"]`).forEach(x=>x.classList.toggle('selected',x===b));}if(b.dataset.add){const p=PRODUCTS.find(x=>x.id===b.dataset.add);const pack=selection[p.id];let item=cart.find(x=>x.id===p.id&&x.pack===pack);if(item)item.qty++;else cart.push({id:p.id,name:p.name,pack,qty:1,price:p.price*pack,photo:p.photos[0]});renderCart();toggleCart(true)}if(b.dataset.remove!==undefined){cart.splice(Number(b.dataset.remove),1);renderCart()}});
+$('open-cart').onclick=()=>toggleCart(true);$('close-cart').onclick=()=>toggleCart(false);$('backdrop').onclick=()=>toggleCart(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))toggleCart(false)});$('checkout').onclick=()=>toast('Stripe checkout must be connected before orders can be placed.');renderProducts();renderCart();
+</script></body></html>
