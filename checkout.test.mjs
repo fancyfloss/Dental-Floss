@@ -13,10 +13,11 @@ test('reject invalid, inflated and client-priced lines', () => {
     [{...starter(1),price:1}]]) assert.equal(quote(input), null)
 })
 
-const origin = 'https://getfancyfloss.com'
+const origin = 'http://localhost:8787'
 const env = { STRIPE_SECRET_KEY:'sk_test_fake', RATE_FREE:'free', RATE_STANDARD:'standard',
   PRICE_STARTER:'starter', PRICE_COMPLETE:'complete', PRICE_REFILL:'refill' }
 function checkout(items, config = env) {
+  const origin = config.PAYMENT_MODE === 'live-approved' ? 'https://getfancyfloss.com' : 'http://localhost:8787'
   const body = JSON.stringify({ items, shipping:0 })
   return worker.fetch(new Request(origin + '/api/checkout', { method:'POST', body,
     headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)} }), config)
@@ -214,4 +215,32 @@ test('sandbox initialization rejects live balance before any write', async t=>{
   })
   assert.equal((await sampleOrder([starter(1)])).status,503)
   assert.deepEqual(writes,[])
+})
+
+test('a production domain cannot accept sandbox payments', async t=>{
+  const stripe = t.mock.method(globalThis,'fetch',()=>{ throw Error('Unexpected API call') })
+  const res = await worker.fetch(new Request('https://getfancyfloss.com/api/checkout',{method:'POST'}),env)
+  assert.equal(res.status,503)
+  assert.equal(stripe.mock.callCount(),0)
+})
+
+test('launch check verifies both test totals and excludes customer data and invalid sessions', async t=>{
+  const paid = {livemode:false,metadata:{store:'fancy-floss',expected:'4999'},currency:'usd',
+    status:'complete',payment_status:'paid',automatic_tax:{status:'complete'},customer_email:'private@example.org',
+    amount_subtotal:4400,total_details:{amount_shipping:599},amount_total:4999}
+  const free = {...paid,metadata:{...paid.metadata,expected:'4800'},amount_subtotal:4800,
+    total_details:{amount_shipping:0},amount_total:4800}
+  t.mock.method(globalThis,'fetch',()=>Response.json({object:'list',data:[paid,free]}))
+  const check = async () => (await worker.fetch(new Request(testStore+'/api/launch-check'),env)).text()
+  const report = await check()
+  assert.equal(report.match(/paid, tax calculation complete/g).length,2)
+  assert.ok(!report.includes(paid.customer_email))
+  paid.payment_status='unpaid'
+  free.automatic_tax={status:'failed'}
+  assert.equal((await check()).match(/not verified/g).length,2)
+  paid.payment_status='paid'
+  paid.total_details.amount_shipping=0
+  free.automatic_tax={status:'complete'}
+  free.livemode=true
+  assert.equal((await check()).match(/not verified/g).length,2)
 })
