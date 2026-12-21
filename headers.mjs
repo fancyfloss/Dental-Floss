@@ -20,3 +20,10 @@ writeFileSync('.dist/_headers', `/*
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 `)
+
+// A separate, unlinked page distinguishes the static Pages fallback from Worker assets.
+const check = readFileSync('checkout-check.html','utf8')
+  .replace('GitHub Pages is serving this page. Checkout is disabled here.', 'Cloudflare is serving the checkout build.')
+  .replace('Check the four root A records are proxied and the production Worker route is getfancyfloss.com/*.',
+    '<a href="/api/store-status">Check payment configuration</a>')
+writeFileSync('.dist/checkout-check.html',check)
