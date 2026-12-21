@@ -347,3 +347,33 @@ test('production catalog report reads Stripe, isolates failures and never return
   assert.doesNotMatch(text,/private|shr_/)
   assert.equal(api.mock.callCount(),3)
 })
+
+for (const [qty,postage,tax] of [[1,599,'exclusive'],[6,0,'unspecified']]) {
+  test('preserve catalog amounts with inclusive Checkout data, postage '+postage,async t=>{
+    const config={...env,PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'rk_live_fake'}
+    let params
+    const common={livemode:true,active:true,tax_behavior:tax}
+    t.mock.method(globalThis,'fetch',(url,opts)=>{
+      if(url.includes('/shipping_rates/')) return Response.json({...common,display_name:'US delivery',
+        tax_code:'txcd_92010001',delivery_estimate:{minimum:{unit:'business_day',value:3}},
+        fixed_amount:{currency:'usd',amount:postage}})
+      if(url.includes('/prices/')) return Response.json({...common,product:'prod_starter',currency:'usd',
+        unit_amount:800,type:'one_time'})
+      params=Object.fromEntries(opts.body)
+      return Response.json({livemode:true,amount_subtotal:qty*800,url:'https://checkout.stripe.com/mock'})
+    })
+    assert.equal((await checkout([starter(qty)],config)).status,200)
+    const ship='shipping_options[0][shipping_rate_data]'
+    assert.equal(params[ship+'[tax_behavior]'],'inclusive')
+    assert.equal(params[ship+'[tax_code]'],'txcd_92010001')
+    assert.equal(params[ship+'[delivery_estimate][minimum][value]'],'3')
+    assert.equal(params[ship+'[fixed_amount][amount]'],String(postage))
+    assert.equal(params['shipping_options[0][shipping_rate]'],undefined)
+    assert.equal(params['line_items[0][price]'],undefined)
+    assert.equal(params['line_items[0][price_data][product]'],'prod_starter')
+    assert.equal(params['line_items[0][price_data][unit_amount]'],'800')
+    assert.equal(params['line_items[0][price_data][tax_behavior]'],'inclusive')
+    assert.equal(params['automatic_tax[enabled]'],'true')
+    assert.equal(params['metadata[expected]'],String(qty*800+postage))
+  })
+}

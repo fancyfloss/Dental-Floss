@@ -106,14 +106,14 @@ export default {
             const p = match.price
             if (!p.active || p.type !== 'one_time' || p.currency !== 'usd' || p.unit_amount !== amount || p.transform_quantity)
               return label + 'Check the active one-time USD price.'
-            return label + (p.tax_behavior === 'inclusive' ? 'OK' : 'Price must include tax.')
+            return label + (p.tax_behavior === 'inclusive' ? 'OK' : 'OK, inclusive at checkout')
           } catch(error) { return label + explain(error,'Prices and Products') }
         }),
         ...[['RATE_STANDARD',599],['RATE_FREE',0]].map(async ([name,amount])=>{
           const label = name + ' $' + (amount/100).toFixed(2) + ' — '
           try {
             const rate = await resolveRate(env[name],amount)
-            return label + (rate.issue || 'OK')
+            return label + (rate.issue || (rate.inline ? 'OK, inclusive at checkout' : 'OK'))
           } catch(error) { return label + explain(error,'Shipping Rates') }
         })
       ])
@@ -151,7 +151,7 @@ export default {
           }
           if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
               || price.unit_amount !== amount || price.transform_quantity) throw Error()
-          lines.push(label + (price.tax_behavior === 'inclusive' ? ' OK' : ' — set price tax behavior to inclusive'))
+          lines.push(label + (price.tax_behavior === 'inclusive' ? ' OK' : ' OK, inclusive at checkout'))
         } catch {
           lines.push(label + ' — check the active $' + amount/100 + ' test price and product name')
         }
@@ -285,7 +285,7 @@ export default {
       }
       if (!rate.active || rate.fixed_amount?.amount !== amount || rate.fixed_amount.currency !== 'usd')
         return {issue:'Check active status, amount and currency'}
-      if (rate.tax_behavior !== 'inclusive') return {issue:'Set shipping tax behavior to inclusive'}
+      if (rate.tax_behavior !== 'inclusive') return {id, inline:rate}
       return {id}
     }
 
@@ -328,10 +328,9 @@ export default {
       await prepareSandbox()
       reference = cart.postage ? 'STANDARD' : 'FREE'
       const configuredRate = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
-      stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active, USD and tax-inclusive.'
-      const {id:rateId, issue} = await resolveRate(configuredRate,cart.postage)
+      stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active and in USD.'
+      const {id:rateId, issue, inline} = await resolveRate(configuredRate,cart.postage)
       if (issue || !rateId) {
-        if (issue?.includes('inclusive')) reference += '-TAX'
         stage = issue || stage
         throw Error('Shipping rate')
       }
@@ -339,13 +338,31 @@ export default {
       const params = {
         mode: 'payment', 'payment_method_types[0]': 'card',
         'shipping_address_collection[allowed_countries][0]': 'US',
-        'shipping_options[0][shipping_rate]': rateId,
+        'metadata[source_rate]': rateId,
         'automatic_tax[enabled]': 'true', 'adaptive_pricing[enabled]': 'false',
         'metadata[store]': 'fancy-floss', 'metadata[expected]': cart.subtotal + cart.postage,
         success_url: origin + '/#session={CHECKOUT_SESSION_ID}',
         cancel_url: origin + '/?cancelled=1'
       }
-      stage = 'Check the sandbox product names and active one-time USD prices. Prices must include tax.'
+      // Stripe cannot override tax behavior on an existing rate ID.
+      // Copy only the validated fixed rate, preserving its shipping tax code and estimate.
+      if (inline) {
+        const prefix = 'shipping_options[0][shipping_rate_data]'
+        params[prefix+'[type]'] = 'fixed_amount'
+        params[prefix+'[display_name]'] = inline.display_name || (cart.postage ? 'Standard US shipping' : 'Complimentary US shipping')
+        params[prefix+'[fixed_amount][currency]'] = 'usd'
+        params[prefix+'[fixed_amount][amount]'] = inline.fixed_amount.amount
+        params[prefix+'[tax_behavior]'] = 'inclusive'
+        if (inline.tax_code) params[prefix+'[tax_code]'] = inline.tax_code.id || inline.tax_code
+        for (const bound of ['minimum','maximum']) {
+          const estimate = inline.delivery_estimate?.[bound]
+          if (!estimate) continue
+          params[prefix+'[delivery_estimate]['+bound+'][unit]'] = estimate.unit
+          params[prefix+'[delivery_estimate]['+bound+'][value]'] = estimate.value
+        }
+      } else params['shipping_options[0][shipping_rate]'] = rateId
+
+      stage = 'Check the sandbox product names and active one-time USD prices. Checkout includes tax.'
       reference = 'PRICE'
       const binding = id => env['PRICE_' + id.toUpperCase()]
       let prices
@@ -365,10 +382,19 @@ export default {
           priceId = match.price.id
         }
         const price = await stripe('prices/' + priceId)
-        if (price.tax_behavior !== 'inclusive') throw Error('Price tax')
         if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
             || price.unit_amount !== catalog.get(id) || price.transform_quantity) throw Error('Price ' + id)
-        params['line_items[' + i + '][price]'] = priceId
+        const line = 'line_items[' + i + ']'
+        if (price.tax_behavior === 'inclusive') params[line+'[price]'] = priceId
+        else {
+          const product = price.product?.id || price.product
+          if (typeof product !== 'string' || !product.startsWith('prod_')) throw Error('Product')
+          params[line+'[price_data][product]'] = product
+          params[line+'[price_data][currency]'] = price.currency
+          params[line+'[price_data][unit_amount]'] = price.unit_amount
+          params[line+'[price_data][tax_behavior]'] = 'inclusive'
+          params['metadata[source_price_'+id+']'] = priceId
+        }
         params['line_items[' + i + '][quantity]'] = count
       }))
       stage = 'Stripe could not create checkout. Check Stripe Tax setup and the latest Checkout Session request in Stripe Workbench.'
@@ -380,7 +406,6 @@ export default {
     } catch (error) {
       if (error.status === 403) reference += '-ACCESS'
       if (error.status === 401) reference = 'AUTH'
-      if (error.message === 'Price tax') reference = 'PRICE-TAX'
       console.error('Checkout unavailable', reference)
       return unavailable(stage)
     }
