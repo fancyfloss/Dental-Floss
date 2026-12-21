@@ -137,7 +137,7 @@ body{background:#f4efe5;color:#263a30}
   .hero p{margin-bottom:20px}
   .hero .micro{margin-top:18px;letter-spacing:.04em}
 }
-</style><link rel="stylesheet" href="assets/collection.css"></head><body>
+</style><link rel="stylesheet" href="assets/collection.css?v=drift1"></head><body>
 <div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a><button class="bag-btn" id="open-cart" type="button">Bag (<span id="bag-count">0</span>)</button></nav></div></header>
 <main id="top"><section class="hero"><div class="hero-copy">
 <span class="eyebrow">Refillable dental floss</span>
@@ -263,7 +263,7 @@ $('open-cart').onclick=()=>toggleCart(true);$('close-cart').onclick=()=>toggleCa
 </script>
 <script>
 // Follow mouse movement without intercepting touch gestures or gallery controls.
-const lightPointer = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+const lightPointer = matchMedia('(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)');
 for (const frame of document.querySelectorAll('.hero-photo, .product .gallery, .refill-grid figure')) {
   let tick;
   function resetLight() {
@@ -282,6 +282,8 @@ for (const frame of document.querySelectorAll('.hero-photo, .product .gallery, .
       const y = (event.clientY - rect.top) / rect.height;
       frame.style.setProperty('--light-x', x * 100 + '%');
       frame.style.setProperty('--light-y', y * 100 + '%');
+      frame.style.setProperty('--pitch', (0.5 - y) * 10 + 'deg');
+      frame.style.setProperty('--yaw', (x - 0.5) * 11 + 'deg');
       frame.classList.add('in-light');
     });
   }, {passive:true});
