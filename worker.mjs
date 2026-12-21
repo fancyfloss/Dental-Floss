@@ -45,6 +45,9 @@ function reply(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
+// Restricted keys let the store operate without payout or refund permissions.
+const liveCredential = key => /^(sk|rk)_live_\S+$/.test(key || '')
+
 export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
@@ -58,8 +61,7 @@ export default {
       if (!credential) issues.push('STRIPE_SECRET_KEY is missing or empty.')
       else if (/^(sk|rk)_test_/.test(credential)) issues.push('STRIPE_SECRET_KEY contains a test key.')
       else if (credential.startsWith('pk_')) issues.push('STRIPE_SECRET_KEY contains a publishable key.')
-      else if (credential.startsWith('rk_live_')) issues.push('STRIPE_SECRET_KEY contains a restricted key unsupported by this checkout.')
-      else if (!credential.startsWith('sk_live_')) issues.push('STRIPE_SECRET_KEY has an unrecognized format.')
+      else if (!liveCredential(credential)) issues.push('STRIPE_SECRET_KEY has an unrecognized format.')
       for (const name of ['RATE_STANDARD','RATE_FREE']) {
         if (!env[name]?.trim()) issues.push(name + ' is missing or empty.')
         else if (!/^shr_[a-zA-Z0-9]+$/.test(env[name])) issues.push(name + ' has an invalid shipping rate ID format.')
@@ -131,7 +133,7 @@ export default {
       return report(lines)
     }
     const unavailable = hint => reply(staging ? {hint} : {}, 503)
-    if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return unavailable(keyHint)
+    if (live ? !liveCredential(key) : !key?.startsWith('sk_test_')) return unavailable(keyHint)
 
     // Summarize only fixed test scenarios. Never return session or customer data.
     if (staging && pathname === '/api/launch-check' && request.method === 'GET') {
