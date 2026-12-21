@@ -35,14 +35,18 @@ if (session) {
       checkout.disabled = false;
     });
 }
+const buttonLabel = checkout.textContent;
 checkout.onclick = async () => {
   if (!cart.length) return toast('Your bag is empty.');
   checkout.disabled = true;
+  checkout.textContent = 'Opening Stripe…';
   note.textContent = 'Opening Stripe Checkout…';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const items = cart.map(({id,qty}) => ({id,quantity:qty}));
     const response = await fetch('/api/checkout', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items})
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items}), signal:controller.signal
     });
     const {url,hint} = await response.json();
     if (!response.ok && hint && location.hostname.endsWith('.workers.dev')) {
@@ -54,12 +58,19 @@ checkout.onclick = async () => {
     try { sessionStorage.setItem('bag', JSON.stringify(cart)); } catch {}
     location.assign(url);
   } catch {
-    note.textContent = 'Checkout unavailable. Please try again later.';
+    note.textContent = controller.signal.aborted ? 'Checkout timed out. Please try again.' : 'Checkout unavailable. Please try again later.';
     checkout.disabled = false;
+  } finally {
+    clearTimeout(timer);
+    if (!checkout.disabled) {
+      checkout.textContent = buttonLabel;
+      note.scrollIntoView({block:'nearest'});
+    }
   }
 };
 window.addEventListener('pageshow', event => {
   if (event.persisted) {
+    checkout.textContent = buttonLabel;
     checkout.disabled = false;
     note.textContent = 'Applicable tax included. U.S. shipping $5.99 or free from $45.';
   }
