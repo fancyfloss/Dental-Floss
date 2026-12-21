@@ -5,4 +5,4 @@ The existing storefront is preserved, with centered product cards and rounded ph
 
 Starter $8: 14 meters, one dispenser. Eco Refill $12: two refill spools, no dispenser. Complete Set $20: dispenser with floss plus two extra spools. Free US shipping $45+.
 
-Codex: preserve the hero, palette, real product shape and packaging. Use the reference for alignment and proportions only. Keep all three products, galleries, pack selectors and cart. Do not invent product images. Connect real Stripe checkout before launch; currently checkout is disabled by design. Test desktop/mobile and cart.
+Codex: preserve the hero, palette, real product shape and packaging. Use the reference for alignment and proportions only. Keep all three products, galleries, pack selectors and cart. Do not invent product images. See LAUNCH.md for Stripe setup and launch gates. Test desktop/mobile and cart.
