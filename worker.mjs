@@ -51,12 +51,24 @@ export default {
     const live = env.PAYMENT_MODE === 'live-approved'
     if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
     if (pathname === '/api/store-status' && request.method === 'GET') {
-      const configured = live && env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_')
-        && env.RATE_STANDARD && env.RATE_FREE
+      // Only report fixed labels. Never echo a binding name supplied by the
+      // account, since a secret can accidentally be pasted into the name field.
+      const credential = env.STRIPE_SECRET_KEY?.trim()
+      const issues = []
+      if (!credential) issues.push('STRIPE_SECRET_KEY is missing or empty.')
+      else if (/^(sk|rk)_test_/.test(credential)) issues.push('STRIPE_SECRET_KEY contains a test key.')
+      else if (credential.startsWith('pk_')) issues.push('STRIPE_SECRET_KEY contains a publishable key.')
+      else if (credential.startsWith('rk_live_')) issues.push('STRIPE_SECRET_KEY contains a restricted key unsupported by this checkout.')
+      else if (!credential.startsWith('sk_live_')) issues.push('STRIPE_SECRET_KEY has an unrecognized format.')
+      for (const name of ['RATE_STANDARD','RATE_FREE']) {
+        if (!env[name]?.trim()) issues.push(name + ' is missing or empty.')
+        else if (!/^shr_[a-zA-Z0-9]+$/.test(env[name])) issues.push(name + ' has an invalid shipping rate ID format.')
+      }
       const message = origin !== 'https://getfancyfloss.com' ? 'Outside production.'
         : !live ? 'Production route reached. Live payment mode is off.'
-        : !configured ? 'Production route reached. Check live Stripe key and shipping configuration.'
-        : 'Production route reached. Live settings present. Stripe credentials, tax and payment processing have not been tested by this check.'
+        : ['Production route reached. PAYMENT_MODE OK.',
+           ...(issues.length ? issues : ['Live settings present.']),
+           'Format check only. No Stripe request or payment attempted.'].join('\n')
       return new Response(message, { headers:{
         'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'
       }})

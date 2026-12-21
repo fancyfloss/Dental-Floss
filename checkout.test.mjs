@@ -155,7 +155,7 @@ test('empty sandbox is identified without creating products or sessions', async 
     return Response.json({object:'list',data:[]})
   })
   const res = await worker.fetch(new Request('https://test.workers.dev/api/setup'),{
-    STRIPE_SECRET_KEY:'sk_test_fake',RATE_STANDARD:'standard',RATE_FREE:'free'})
+    STRIPE_SECRET_KEY:'sk_test_fake',RATE_STANDARD:'shr_standard',RATE_FREE:'shr_free'})
   const report = await res.text()
   assert.match(report,/No active one-time prices/)
   assert.match(report,/No active shipping rates/)
@@ -266,8 +266,19 @@ test('store status identifies production routing without exposing credentials or
   const url='https://getfancyfloss.com/api/store-status'
   const read=async config=>(await worker.fetch(new Request(url),config)).text()
   assert.match(await read({}),/mode is off/)
-  const config={PAYMENT_MODE:'live-approved',RATE_STANDARD:'standard',RATE_FREE:'free'}
-  assert.match(await read(config),/Check live Stripe/)
+  const config={PAYMENT_MODE:'live-approved',RATE_STANDARD:'shr_standard',RATE_FREE:'shr_free'}
+  assert.match(await read(config),/STRIPE_SECRET_KEY is missing/)
+  for (const [key,reason] of [['sk_test_private','test key'],['pk_live_private','publishable key'],
+    ['rk_live_private','restricted key'],['unknown_private','unrecognized format']]) {
+    const report=await read({...config,STRIPE_SECRET_KEY:key})
+    assert.ok(report.includes(reason))
+    assert.doesNotMatch(report,/private|RATE_FREE|RATE_STANDARD/)
+  }
+  for (const field of ['RATE_FREE','RATE_STANDARD']) {
+    const report=await read({...config,STRIPE_SECRET_KEY:'sk_live_fake',[field]:''})
+    assert.ok(report.includes(field+' is missing'))
+    assert.doesNotMatch(report,/STRIPE_SECRET_KEY|fake/)
+  }
   const result=await read({...config,STRIPE_SECRET_KEY:'sk_live_fake'})
   assert.match(result,/Live settings present/)
   assert.doesNotMatch(result,/sk_live/)
