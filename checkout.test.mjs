@@ -159,3 +159,59 @@ test('empty sandbox is identified without creating products or sessions', async 
   assert.match(report,/No active one-time prices/)
   assert.match(report,/No active shipping rates/)
 })
+
+const testStore = 'https://fancy-floss.gaiahealthsf.workers.dev'
+function sampleOrder(items) {
+  const body = JSON.stringify({items})
+  return worker.fetch(new Request(testStore+'/api/checkout',{
+    method:'POST', headers:{Origin:testStore,'Content-Type':'application/json','Content-Length':String(body.length)},body
+  }), {STRIPE_SECRET_KEY:'sk_test_fake',RATE_FREE:'oldFree',RATE_STANDARD:'oldRate'})
+}
+
+test('empty test catalog initializes once, then reuses inclusive prices and shipping for both carts', async t=>{
+  const prices = [], rates = [], keys = new Set(), totals = []
+  const common = {livemode:false,active:true,metadata:{fixture:'fancy-floss-sandbox-v1'}}
+  t.mock.method(globalThis,'fetch',(url,opts)=>{
+    const path = url.split('/v1/')[1]
+    if (path.startsWith('prices?')) return Response.json({object:'list',data:prices})
+    if (path.startsWith('shipping_rates?')) return Response.json({object:'list',data:rates})
+    if (path==='balance') return Response.json({livemode:false})
+    if (path.startsWith('shipping_rates/old')) return new Response(null,{status:404})
+    if (path.startsWith('prices/')) return Response.json(prices.find(p=>path==='prices/'+p.id))
+    const params = Object.fromEntries(opts.body)
+    if (path==='checkout/sessions') {
+      const rate = rates.find(r=>r.id===params['shipping_options[0][shipping_rate]'])
+      const subtotal = [0,1].reduce((sum,i)=>sum+prices.find(p=>p.id===params['line_items['+i+'][price]']).unit_amount*params['line_items['+i+'][quantity]'],0)
+      totals.push(subtotal+rate.fixed_amount.amount)
+      return Response.json({livemode:false,amount_subtotal:subtotal,url:'https://checkout.stripe.com/test'})
+    }
+    keys.add(opts.headers['Idempotency-Key'])
+    const record = {...common,tax_behavior:params.tax_behavior,id:path+keys.size}
+    if (path==='prices') {
+      Object.assign(record,{type:'one_time',product:{name:params['product_data[name]'],active:true},
+        lookup_key:params.lookup_key,unit_amount:Number(params.unit_amount),currency:params.currency})
+      prices.push(record)
+    } else if (path==='shipping_rates') {
+      record.fixed_amount={amount:Number(params['fixed_amount[amount]']),currency:params['fixed_amount[currency]']}
+      rates.push(record)
+    }
+    return Response.json(record)
+  })
+  for(const item of [{id:'complete',quantity:1},{id:'refill',quantity:2}]) {
+    assert.equal((await sampleOrder([starter(3),item])).status,200)
+  }
+  assert.deepEqual(totals,[4999,4800])
+  assert.equal(keys.size,5)
+  assert.equal(prices.length,3)
+  assert.equal(rates.length,2)
+})
+
+test('sandbox initialization rejects live balance before any write', async t=>{
+  const writes=[]
+  t.mock.method(globalThis,'fetch',(url,opts)=>{
+    if(opts.method!=='GET') writes.push(url)
+    return Response.json(url.endsWith('/balance')?{livemode:true}:{object:'list',data:[]})
+  })
+  assert.equal((await sampleOrder([starter(1)])).status,503)
+  assert.deepEqual(writes,[])
+})
