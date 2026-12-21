@@ -108,10 +108,10 @@ export default {
     const unavailable = hint => reply(staging ? {hint} : {}, 503)
     if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return unavailable(keyHint)
 
-    async function stripe(path, params) {
+    async function stripe(path, params, idempotencyKey) {
       const res = await fetch('https://api.stripe.com/v1/' + path, {
         method: params ? 'POST' : 'GET', signal: AbortSignal.timeout(8000),
-        headers: { Authorization: 'Bearer ' + key, 'Stripe-Version': '2025-09-30.clover' },
+        headers: { ...(idempotencyKey ? {'Idempotency-Key':idempotencyKey} : {}), Authorization: 'Bearer ' + key, 'Stripe-Version': '2025-09-30.clover' },
         body: params && new URLSearchParams(params)
       })
       if (!res.ok) {
@@ -122,6 +122,42 @@ export default {
       const data = await res.json()
       if (data.object !== 'list' && data.livemode !== live) throw Error('Mode')
       return data
+    }
+
+    // Only a valid test cart can initialize the known empty sandbox. The client
+    // cannot supply catalog fields. A partial initialization can safely resume.
+    async function prepareSandbox() {
+      if (!staging || origin !== 'https://fancy-floss.gaiahealthsf.workers.dev' ||
+          !key.startsWith('sk_test_') || [...catalog.keys()].some(id => env['PRICE_' + id.toUpperCase()])) return
+      const marker = 'fancy-floss-sandbox-v1'
+      const [prices, rates] = await Promise.all([
+        stripe('prices?active=true&type=one_time&limit=100&expand[]=data.product'),
+        stripe('shipping_rates?active=true&limit=100')
+      ])
+      if (prices.has_more || rates.has_more || [...prices.data, ...rates.data].some(
+        item => item.livemode !== false || item.metadata?.fixture !== marker)) return
+      const jobs = []
+      for (const [id, amount] of catalog) {
+        const lookup = marker + '-' + id
+        if (prices.data.some(price => price.lookup_key === lookup)) continue
+        jobs.push(() => stripe('prices', {
+          currency:'usd', unit_amount:amount, tax_behavior:'inclusive', lookup_key:lookup,
+          'product_data[name]':names[id], 'product_data[tax_code]':'txcd_99999999',
+          'metadata[fixture]':marker
+        },lookup))
+      }
+      for (const amount of [599,0]) {
+        if (rates.data.some(rate => rate.fixed_amount?.amount === amount)) continue
+        jobs.push(() => stripe('shipping_rates', {
+          display_name:amount ? 'Standard US shipping' : 'Complimentary US shipping',
+          type:'fixed_amount', 'fixed_amount[currency]':'usd', 'fixed_amount[amount]':amount,
+          tax_behavior:'inclusive', 'metadata[fixture]':marker
+        },marker + '-shipping-' + amount))
+      }
+      if (!jobs.length) return
+      const balance = await stripe('balance')
+      if (balance.livemode !== false) throw Error('Test mode required')
+      await Promise.all(jobs.map(create => create()))
     }
 
     async function resolveRate(id, amount) {
@@ -166,6 +202,8 @@ export default {
       const cart = quote(body?.items)
       if (!cart) return reply({}, 400)
 
+      stage = 'Could not initialize the Stripe test catalog. Check sandbox price and shipping rate permissions.'
+      await prepareSandbox()
       const configuredRate = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
       stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active, USD and tax-inclusive.'
       const {id:rateId, issue} = await resolveRate(configuredRate,cart.postage)

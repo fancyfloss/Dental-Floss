@@ -6,6 +6,16 @@ if (location.hostname.endsWith('.workers.dev')) {
 }
 const query = new URLSearchParams(location.search);
 const session = new URLSearchParams(location.hash.slice(1)).get('session');
+const sample = query.get('sample')
+if (location.hostname.endsWith('.workers.dev') && !session && ['44','48'].includes(sample)) {
+  const counts = sample === '44' ? {starter:3,complete:1} : {starter:3,refill:2}
+  for (const p of PRODUCTS) {
+    if (counts[p.id]) cart.push({id:p.id,name:p.name,price:p.price,qty:counts[p.id],photo:p.photos[0]})
+  }
+  history.replaceState(null, '', location.pathname)
+  toggleCart(true)
+  note.textContent = 'Test order only. Expected total with shipping ' + (sample === '44' ? '$49.99' : '$48.00')
+}
 if (session || query.has('cancelled')) {
   history.replaceState(null, '', location.pathname);
   try {
