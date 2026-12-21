@@ -50,6 +50,8 @@ export default {
     const { pathname, origin } = new URL(request.url)
     const live = env.PAYMENT_MODE === 'live-approved'
     if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
+    // A DNS cutover must never send paying customers through a sandbox session.
+    if (!live && origin === 'https://getfancyfloss.com') return reply({}, 503)
     const staging = !live && new URL(request.url).hostname.endsWith('.workers.dev')
     const key = env.STRIPE_SECRET_KEY?.trim()
     let stage = 'Stripe could not complete the request.'
@@ -107,6 +109,33 @@ export default {
     }
     const unavailable = hint => reply(staging ? {hint} : {}, 503)
     if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return unavailable(keyHint)
+
+    // Summarize only fixed test scenarios. Never return session or customer data.
+    if (staging && pathname === '/api/launch-check' && request.method === 'GET') {
+      const report = text => new Response(text, {headers:{
+        'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'
+      }})
+      try {
+        const list = await stripe('checkout/sessions?status=complete&limit=100')
+        const lines = ['Fancy Floss · Sandbox payments only']
+        for (const subtotal of [4400,4800]) {
+          const postage = shipping(subtotal)
+          const total = subtotal + postage
+          const verified = list.data.some(s =>
+            s.livemode === false && s.metadata?.store === 'fancy-floss' &&
+            s.status === 'complete' && s.payment_status === 'paid' && s.currency === 'usd' &&
+            s.amount_subtotal === subtotal && s.total_details?.amount_shipping === postage &&
+            s.automatic_tax?.status === 'complete' && s.amount_total === total &&
+            s.metadata.expected === String(total))
+          lines.push('$' + subtotal/100 + ' + $' + (postage/100).toFixed(2) + ' shipping = $' +
+            (total/100).toFixed(2) + (verified ? ' — paid, tax calculation complete' : ' — not verified'))
+        }
+        lines.push('Checks the last 100 completed test sessions. Live tax registrations and receipts must be checked separately.')
+        return report(lines.join('\n'))
+      } catch {
+        return report('Unable to read test sessions. Check Stripe sandbox permissions.')
+      }
+    }
 
     async function stripe(path, params, idempotencyKey) {
       const res = await fetch('https://api.stripe.com/v1/' + path, {
