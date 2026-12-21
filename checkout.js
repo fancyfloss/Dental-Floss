@@ -50,7 +50,9 @@ checkout.onclick = async () => {
   if (!cart.length) return toast('Your bag is empty.');
   checkout.disabled = true;
   checkout.textContent = 'Opening Stripe…';
+  note.classList.remove('checkout-error');
   note.textContent = 'Opening Stripe Checkout…';
+  let reference = 'NETWORK';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
@@ -58,7 +60,9 @@ checkout.onclick = async () => {
     const response = await fetch('/api/checkout', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items}), signal:controller.signal
     });
-    const {url,hint} = await response.json();
+    reference = 'HTTP-' + response.status;
+    const {url,hint,reference:code} = await response.json();
+    if (/^[A-Z-]{3,24}$/.test(code || '')) reference = code;
     if (!response.ok && hint && location.hostname.endsWith('.workers.dev')) {
       note.textContent = hint;
       checkout.disabled = false;
@@ -66,14 +70,22 @@ checkout.onclick = async () => {
     }
     if (!response.ok || new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
     try { sessionStorage.setItem('bag', JSON.stringify(cart)); } catch {}
-    location.assign(url);
+    // A direct link also works in embedded browsers that block scripted navigation.
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = 'Continue to secure payment on Stripe';
+    link.rel = 'noreferrer';
+    note.replaceChildren(link);
+    try { location.assign(url); } catch { link.focus(); }
   } catch {
-    note.textContent = controller.signal.aborted ? 'Checkout timed out. Please try again.' : 'Checkout unavailable. Please try again later.';
+    note.classList.add('checkout-error');
+    note.textContent = controller.signal.aborted ? 'Checkout timed out. Please try again.' :
+      'We couldn’t open Stripe. Your bag is saved on this page. Please retry. (' + reference + ')';
     checkout.disabled = false;
   } finally {
     clearTimeout(timer);
     if (!checkout.disabled) {
-      checkout.textContent = buttonLabel;
+      checkout.textContent = note.classList.contains('checkout-error') ? 'Retry checkout' : buttonLabel;
       note.scrollIntoView({block:'nearest'});
     }
   }
@@ -82,6 +94,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) {
     checkout.textContent = buttonLabel;
     checkout.disabled = false;
+    note.classList.remove('checkout-error');
     note.textContent = 'Applicable tax included. U.S. shipping $5.99 or free from $45.';
   }
 });

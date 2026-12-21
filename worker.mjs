@@ -81,6 +81,47 @@ export default {
     const key = env.STRIPE_SECRET_KEY?.trim()
     let stage = 'Stripe could not complete the request.'
     const keyHint = 'In Cloudflare, open fancy-floss → Settings → Variables and Secrets. Set STRIPE_SECRET_KEY as a Secret using the Stripe test key, then deploy.'
+    // Fixed read-only checks. No user-provided IDs, payment objects or raw Stripe replies.
+    if (live && pathname === '/api/check-catalog' && request.method === 'GET') {
+      const headers = {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}
+      if (!liveCredential(key)) return new Response('Live key missing or in test mode.',{headers})
+      const cache = globalThis.caches?.default
+      const cacheKey = origin + '/api/check-catalog'
+      const cached = await cache?.match(cacheKey)
+      if (cached) return new Response(cached.body,{headers})
+      function explain(error,permission) {
+        if (error.status === 401) return 'Stripe rejected the credential.'
+        if (error.status === 403) return 'Check Stripe read access for ' + permission + '.'
+        if (error.status === 404) return 'ID not found in the live account.'
+        return 'Could not verify. Retry in one minute.'
+      }
+      const prices = [...catalog.keys()].some(id=>!env['PRICE_' + id.toUpperCase()]) && stripe('prices?active=true&type=one_time&limit=100&expand[]=data.product')
+      const results = await Promise.all([
+        ...Array.from(catalog,async ([id,amount])=>{
+          const label = names[id] + ' $' + amount/100 + ' — '
+          try {
+            const binding = env['PRICE_' + id.toUpperCase()]
+            const match = binding ? {price:await stripe('prices/' + binding)} : selectPrice(await prices,id,true)
+            if (match.issue) return label + match.issue.replace('this sandbox','live mode')
+            const p = match.price
+            if (!p.active || p.type !== 'one_time' || p.currency !== 'usd' || p.unit_amount !== amount || p.transform_quantity)
+              return label + 'Check the active one-time USD price.'
+            return label + (p.tax_behavior === 'inclusive' ? 'OK' : 'Price must include tax.')
+          } catch(error) { return label + explain(error,'Prices and Products') }
+        }),
+        ...[['RATE_STANDARD',599],['RATE_FREE',0]].map(async ([name,amount])=>{
+          const label = name + ' $' + (amount/100).toFixed(2) + ' — '
+          try {
+            const rate = await resolveRate(env[name],amount)
+            return label + (rate.issue || 'OK')
+          } catch(error) { return label + explain(error,'Shipping Rates') }
+        })
+      ])
+      const summary = ['Fancy Floss · Live catalog', ...results,
+        'Read-only. No order or charge. Checkout Sessions write access, tax registrations and receipts are separate checks.'].join('\n')
+      if (cache) await cache.put(cacheKey,new Response(summary,{headers:{'Cache-Control':'public, max-age=60'}})).catch(()=>{})
+      return new Response(summary,{headers})
+    }
     if (staging && pathname === '/api/setup' && request.method === 'GET') {
       const report = lines => new Response(lines.join('\n'), {
         headers: {'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}
@@ -132,7 +173,8 @@ export default {
       lines.push('No payment attempted. A test checkout is still required.')
       return report(lines)
     }
-    const unavailable = hint => reply(staging ? {hint} : {}, 503)
+    let reference = 'CONFIG'
+    const unavailable = hint => reply(staging ? {hint} : {reference}, 503)
     if (live ? !liveCredential(key) : !key?.startsWith('sk_test_')) return unavailable(keyHint)
 
     // Summarize only fixed test scenarios. Never return session or customer data.
@@ -251,9 +293,25 @@ export default {
       if (!['/api/checkout','/api/status'].includes(pathname) || request.method !== 'POST') return reply({}, 404)
       if (request.headers.get('Origin') !== origin ||
           request.headers.get('Content-Type') !== 'application/json') return reply({}, 403)
-      const size = Number(request.headers.get('Content-Length'))
-      if (!size || size > 4096) return reply({}, 413)
-      const body = await request.json().catch(() => null)
+      // Some proxies omit Content-Length. Bound the actual request as it arrives.
+      if (Number(request.headers.get('Content-Length')) > 4096) return reply({}, 413)
+      if (!request.body) return reply({}, 400)
+      const reader = request.body.getReader()
+      const buffer = new Uint8Array(4096)
+      let size = 0
+      while (true) {
+        const {done,value} = await reader.read()
+        if (done) break
+        if (size + value.length > buffer.length) {
+          reader.cancel().catch(()=>{})
+          return reply({}, 413)
+        }
+        buffer.set(value,size)
+        size += value.length
+      }
+      let body
+      try { body = JSON.parse(new TextDecoder().decode(buffer.subarray(0,size))) }
+      catch { return reply({}, 400) }
       if (pathname === '/api/status') {
         const id = body?.session
         if (!/^cs_(test|live)_[a-zA-Z0-9]+$/.test(id)) return reply({}, 400)
@@ -268,10 +326,12 @@ export default {
 
       stage = 'Could not initialize the Stripe test catalog. Check sandbox price and shipping rate permissions.'
       await prepareSandbox()
+      reference = cart.postage ? 'STANDARD' : 'FREE'
       const configuredRate = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
       stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active, USD and tax-inclusive.'
       const {id:rateId, issue} = await resolveRate(configuredRate,cart.postage)
       if (issue || !rateId) {
+        if (issue?.includes('inclusive')) reference += '-TAX'
         stage = issue || stage
         throw Error('Shipping rate')
       }
@@ -286,6 +346,7 @@ export default {
         cancel_url: origin + '/?cancelled=1'
       }
       stage = 'Check the sandbox product names and active one-time USD prices. Prices must include tax.'
+      reference = 'PRICE'
       const binding = id => env['PRICE_' + id.toUpperCase()]
       let prices
       if ([...cart.units.keys()].some(id => !binding(id))) {
@@ -304,19 +365,23 @@ export default {
           priceId = match.price.id
         }
         const price = await stripe('prices/' + priceId)
+        if (price.tax_behavior !== 'inclusive') throw Error('Price tax')
         if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
-            || price.unit_amount !== catalog.get(id) || price.transform_quantity
-            || price.tax_behavior !== 'inclusive') throw Error('Price ' + id)
+            || price.unit_amount !== catalog.get(id) || price.transform_quantity) throw Error('Price ' + id)
         params['line_items[' + i + '][price]'] = priceId
         params['line_items[' + i + '][quantity]'] = count
       }))
       stage = 'Stripe could not create checkout. Check Stripe Tax setup and the latest Checkout Session request in Stripe Workbench.'
+      reference = 'SESSION'
       const session = await stripe('checkout/sessions', params)
       if (session.amount_subtotal !== cart.subtotal ||
           new URL(session.url).origin !== 'https://checkout.stripe.com') throw Error('Session')
       return reply({ url: session.url })
     } catch (error) {
-      console.error('Checkout unavailable')
+      if (error.status === 403) reference += '-ACCESS'
+      if (error.status === 401) reference = 'AUTH'
+      if (error.message === 'Price tax') reference = 'PRICE-TAX'
+      console.error('Checkout unavailable', reference)
       return unavailable(stage)
     }
   }

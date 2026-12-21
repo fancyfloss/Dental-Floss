@@ -314,3 +314,36 @@ test('restricted production key supports product lookup, rate, checkout and paym
     headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)}}),config)
   assert.deepEqual(await res.json(),{paid:true,live:true})
 })
+
+test('accepts bounded JSON without a length header and reports permission failures safely',async t=>{
+  const site='https://getfancyfloss.com'
+  const config={...env,STRIPE_SECRET_KEY:'rk_live_fake',PAYMENT_MODE:'live-approved'}
+  const api=t.mock.method(globalThis,'fetch',()=>new Response('private upstream message',{status:403}))
+  const post=body=>worker.fetch(new Request(site+'/api/checkout',{method:'POST',body,
+    headers:{Origin:site,'Content-Type':'application/json'}}),config)
+  assert.equal((await post('a'.repeat(4097))).status,413)
+  assert.equal(api.mock.callCount(),0)
+  const reply=await post(JSON.stringify({items:[starter(1)]}))
+  assert.equal(reply.status,503)
+  assert.deepEqual(await reply.json(),{reference:'STANDARD-ACCESS'})
+})
+
+test('production catalog report reads Stripe, isolates failures and never returns account data',async t=>{
+  const config={PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'rk_live_private',RATE_FREE:'shr_free',RATE_STANDARD:'shr_standard'}
+  const api=t.mock.method(globalThis,'fetch',(url,options)=>{
+    assert.equal(options.method,'GET')
+    if(url.includes('prices?')) return Response.json({object:'list',data:[{
+      product:{active:true,name:'Fancy Floss (Starter Pack)'},currency:'usd',active:true,livemode:true,
+      type:'one_time',unit_amount:800,tax_behavior:'inclusive',metadata:{secret:'private'}}]})
+    if(url.endsWith('shr_standard')) return new Response('private',{status:403})
+    return Response.json({active:true,livemode:true,fixed_amount:{amount:0,currency:'usd'},tax_behavior:'unspecified'})
+  })
+  const result=await worker.fetch(new Request('https://getfancyfloss.com/api/check-catalog'),config)
+  const text=await result.text()
+  assert.match(text,/Starter Pack.*OK/)
+  assert.match(text,/Eco Refill.*No matching/)
+  assert.match(text,/STANDARD.*read access/)
+  assert.match(text,/FREE.*inclusive/)
+  assert.doesNotMatch(text,/private|shr_/)
+  assert.equal(api.mock.callCount(),3)
+})
