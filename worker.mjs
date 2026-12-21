@@ -30,6 +30,7 @@ export default {
   async fetch(request, env) {
     const { pathname, origin } = new URL(request.url)
     const live = env.PAYMENT_MODE === 'live-approved'
+    if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
     const key = env.STRIPE_SECRET_KEY
     if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return reply({}, 503)
 

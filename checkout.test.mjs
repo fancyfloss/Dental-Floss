@@ -83,3 +83,14 @@ test('resolve exact catalog name and reject duplicate prices', async t => {
   data.push(price)
   assert.equal((await checkout([starter(1)],config)).status,503)
 })
+
+test('workers.dev refuses live credentials even with live mode selected', async t => {
+  const stripe = t.mock.method(globalThis, 'fetch', () => { throw Error('Unexpected request') })
+  const site = 'https://example.workers.dev'
+  const body = JSON.stringify({items:[starter(1)]})
+  const res = await worker.fetch(new Request(site + '/api/checkout', {
+    method:'POST', headers:{Origin:site,'Content-Type':'application/json','Content-Length':String(body.length)}, body
+  }), {...env, PAYMENT_MODE:'live-approved', STRIPE_SECRET_KEY:'sk_live_fake'})
+  assert.equal(res.status,403)
+  assert.equal(stripe.mock.callCount(),0)
+})
