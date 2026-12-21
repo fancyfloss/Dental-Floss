@@ -269,7 +269,7 @@ test('store status identifies production routing without exposing credentials or
   const config={PAYMENT_MODE:'live-approved',RATE_STANDARD:'shr_standard',RATE_FREE:'shr_free'}
   assert.match(await read(config),/STRIPE_SECRET_KEY is missing/)
   for (const [key,reason] of [['sk_test_private','test key'],['pk_live_private','publishable key'],
-    ['rk_live_private','restricted key'],['unknown_private','unrecognized format']]) {
+    ['unknown_private','unrecognized format']]) {
     const report=await read({...config,STRIPE_SECRET_KEY:key})
     assert.ok(report.includes(reason))
     assert.doesNotMatch(report,/private|RATE_FREE|RATE_STANDARD/)
@@ -283,4 +283,34 @@ test('store status identifies production routing without exposing credentials or
   assert.match(result,/Live settings present/)
   assert.doesNotMatch(result,/sk_live/)
   assert.equal(api.mock.callCount(),0)
+})
+
+test('restricted production key supports product lookup, rate, checkout and payment verification', async t=>{
+  const config={PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'rk_live_fake',RATE_STANDARD:'shr_standard',RATE_FREE:'shr_free'}
+  const origin='https://getfancyfloss.com'
+  const price={id:'price_1',active:true,type:'one_time',currency:'usd',tax_behavior:'inclusive',
+    livemode:true,unit_amount:800,product:{active:true,name:'Fancy Floss (Starter Pack)'}}
+  const api=t.mock.method(globalThis,'fetch',(url,opts)=>{
+    assert.equal(opts.headers.Authorization,'Bearer rk_live_fake')
+    const path=url.split('/v1/')[1]
+    if (path.startsWith('prices?')) return Response.json({object:'list',data:[price]})
+    if (path==='prices/price_1') return Response.json(price)
+    if (path==='shipping_rates/shr_standard') return Response.json({livemode:true,active:true,
+      tax_behavior:'inclusive',fixed_amount:{amount:599,currency:'usd'}})
+    if (path==='checkout/sessions' && opts.method==='POST')
+      return Response.json({livemode:true,amount_subtotal:800,url:'https://checkout.stripe.com/mock'})
+    if (path==='checkout/sessions/cs_live_mock') return Response.json({livemode:true,metadata:{store:'fancy-floss',expected:'1399'},
+      payment_status:'paid',status:'complete',currency:'usd',automatic_tax:{status:'complete'},amount_total:1399})
+    throw Error('Unexpected request')
+  })
+  const status=await worker.fetch(new Request(origin+'/api/store-status'),config)
+  assert.match(await status.text(),/Live settings present/)
+  assert.equal((await checkout([starter(1)],{...config,STRIPE_SECRET_KEY:'rk_test_fake'})).status,503)
+  assert.equal((await checkout([starter(1)],{...config,PAYMENT_MODE:''})).status,503)
+  assert.equal(api.mock.callCount(),0)
+  assert.equal((await checkout([starter(1)],config)).status,200)
+  const body=JSON.stringify({session:'cs_live_mock'})
+  const res=await worker.fetch(new Request(origin+'/api/status',{method:'POST',body,
+    headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)}}),config)
+  assert.deepEqual(await res.json(),{paid:true,live:true})
 })
