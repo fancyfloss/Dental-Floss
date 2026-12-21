@@ -55,3 +55,7 @@ Open https://getfancyfloss.com/checkout-check.html in a private window. GitHub P
 ### Production Stripe key permissions
 
 In the live Stripe account, create a dedicated key with Custom permissions. Grant Checkout Sessions write (including read), and read access to Prices, Products and Shipping Rates. Leave unrelated resources disabled. Stripe may automatically select related permissions. The Worker supports restricted live keys. Confirm live inclusive prices and rates, tax registrations and customer receipt emails before deploying the key as a production runtime Secret. With PAYMENT_MODE already live-approved, deploying the key can open checkout immediately. Check the Stripe Workbench request log for a specific missing permission if Stripe denies access. Never include credentials in screenshots.
+
+### Inclusive amounts in Checkout
+
+The Worker validates active USD prices and shipping amounts against the server catalog. It uses existing inclusive IDs directly. For exclusive or unspecified tax behavior it passes inclusive price_data on the existing product and shipping_rate_data based on the configured rate, preserving the shipping tax code and delivery estimate. Stripe can create session-specific price and shipping records. Original IDs remain in session metadata. Saved catalog records do not need editing solely to change tax behavior. Verify registrations and receipts separately.
