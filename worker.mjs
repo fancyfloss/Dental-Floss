@@ -223,6 +223,18 @@ export default {
       if (!res.ok) {
         console.error('Stripe request failed', res.status, res.headers.get('request-id'))
         if (res.status === 401 || res.status === 403) stage = 'Stripe rejected the test credentials or permissions. ' + keyHint
+        // Only return fixed categories. Stripe messages can include account data.
+        if (path === 'checkout/sessions' && res.status === 400) {
+          const problem = (await res.json().catch(()=>null))?.error
+          const field = String(problem?.param || '').split('[')[0]
+          if (problem?.code === 'tax_settings_status_invalid' || field === 'automatic_tax'
+              || /head office|business address|tax settings|origin address/i.test(problem?.message || ''))
+            reference = 'SESSION-TAX'
+          else if (field === 'shipping_options') reference = 'SESSION-SHIPPING'
+          else if (field === 'line_items') reference = 'SESSION-ITEMS'
+          else if (field === 'payment_method_types') reference = 'SESSION-CARD'
+          else reference = 'SESSION-REQUEST'
+        }
         throw Object.assign(Error('Stripe'), {status:res.status})
       }
       const data = await res.json()
@@ -400,6 +412,7 @@ export default {
       stage = 'Stripe could not create checkout. Check Stripe Tax setup and the latest Checkout Session request in Stripe Workbench.'
       reference = 'SESSION'
       const session = await stripe('checkout/sessions', params)
+      reference = 'SESSION-RESPONSE'
       if (session.amount_subtotal !== cart.subtotal ||
           new URL(session.url).origin !== 'https://checkout.stripe.com') throw Error('Session')
       return reply({ url: session.url })

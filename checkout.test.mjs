@@ -377,3 +377,58 @@ for (const [qty,postage,tax] of [[1,599,'exclusive'],[6,0,'unspecified']]) {
     assert.equal(params['metadata[expected]'],String(qty*800+postage))
   })
 }
+
+test('live catalog with inclusive starter and inline refills and shipping opens both carts', async t=>{
+  const config={PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'rk_live_fake',RATE_STANDARD:'shr_standard',RATE_FREE:'shr_free'}
+  const common={active:true,livemode:true,currency:'usd',type:'one_time'}
+  const prices=['Fancy Floss (Starter Pack)','Fancy Floss: Eco Refill','Fancy Floss: Complete Set'].map((name,i)=>({
+    ...common,id:'price_'+i,unit_amount:[800,1200,2000][i],tax_behavior:i?'unspecified':'inclusive',
+    product:{active:true,id:'prod_'+i,name}
+  }))
+  let quantity=1
+  const sent=[]
+  t.mock.method(globalThis,'fetch',(url,opts)=>{
+    const path=new URL(url).pathname
+    if(path.includes('/shipping_rates/')) return Response.json({...common,tax_behavior:'unspecified',
+      fixed_amount:{currency:'usd',amount:path.endsWith('standard')?599:0}})
+    if(path==='/v1/prices') return Response.json({object:'list',data:prices})
+    if(path.includes('/prices/')){
+      const p=prices.find(p=>path.endsWith('/'+p.id))
+      return Response.json({...p,product:p.product.id})
+    }
+    sent.push([path,opts.method,Object.fromEntries(opts.body)])
+    return Response.json({livemode:true,amount_subtotal:quantity*800+3200,url:'https://checkout.stripe.com/mock'})
+  })
+  for(quantity of [1,2]){
+    const response=await checkout([starter(quantity),{id:'refill',quantity:1},{id:'complete',quantity:1}],config)
+    assert.equal(response.status,200)
+    const [path,method,p]=sent.shift()
+    assert.equal(path,'/v1/checkout/sessions')
+    assert.equal(method,'POST')
+    assert.equal(p['line_items[0][price]'],'price_0')
+    assert.equal(p['line_items[1][price_data][product]'],'prod_1')
+    assert.equal(p['line_items[2][price_data][product]'],'prod_2')
+    assert.equal(p['metadata[expected]'],quantity===1?'4599':'4800')
+    assert.equal(p['automatic_tax[enabled]'],'true')
+  }
+})
+
+test('session failures return fixed categories without Stripe details',async t=>{
+  const config={...env,PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'rk_live_fake'}
+  const common={livemode:true,active:true,tax_behavior:'inclusive'}
+  let error,status
+  t.mock.method(globalThis,'fetch',url=>{
+    if(url.includes('/shipping_rates/')) return Response.json({...common,fixed_amount:{currency:'usd',amount:599}})
+    if(url.includes('/prices/')) return Response.json({...common,currency:'usd',unit_amount:800,type:'one_time'})
+    return Response.json({error},{status})
+  })
+  for(const [http,param,expected] of [[403,'private','ACCESS'],[400,'automatic_tax[enabled]','TAX'],
+      [400,'line_items[0]','ITEMS'],[400,'shipping_options[0]','SHIPPING'],
+      [400,'payment_method_types[0]','CARD'],[400,'private','REQUEST']]){
+    status=http
+    error={param,message:'private details'}
+    const result=await checkout([starter(1)],config)
+    assert.equal(result.status,503)
+    assert.deepEqual(await result.json(),{reference:'SESSION-'+expected})
+  }
+})
