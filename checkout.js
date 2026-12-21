@@ -44,7 +44,12 @@ checkout.onclick = async () => {
     const response = await fetch('/api/checkout', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items})
     });
-    const {url} = await response.json();
+    const {url,hint} = await response.json();
+    if (!response.ok && hint && location.hostname.endsWith('.workers.dev')) {
+      note.textContent = hint;
+      checkout.disabled = false;
+      return;
+    }
     if (!response.ok || new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
     try { sessionStorage.setItem('bag', JSON.stringify(cart)); } catch {}
     location.assign(url);

@@ -94,3 +94,15 @@ test('workers.dev refuses live credentials even with live mode selected', async 
   assert.equal(res.status,403)
   assert.equal(stripe.mock.callCount(),0)
 })
+
+test('test-only setup help never returns credentials', async () => {
+  const url = 'https://test.workers.dev/api/setup'
+  const missing = await worker.fetch(new Request(url), {})
+  assert.match(await missing.text(), /Variables and Secrets/)
+  const configured = await worker.fetch(new Request(url), env)
+  const message = await configured.text()
+  assert.match(message, /Test key detected/)
+  assert.ok(!message.includes(env.STRIPE_SECRET_KEY))
+  const prod = await worker.fetch(new Request(origin+'/api/setup'), env)
+  assert.equal(prod.status,404)
+})
