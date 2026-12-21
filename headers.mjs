@@ -2,6 +2,14 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const html = readFileSync('.dist/index.html','utf8').replaceAll('\r\n','\n')
+// Only the Worker build includes the checkout client. Pages stays static.
+  .replace(' disabled>Checkout coming soon</button><p class="notice">Online ordering is temporarily unavailable.',
+    '>Secure checkout</button><p class="notice" id="checkout-note" role="status">Applicable tax included. U.S. shipping $5.99 or free from $45.')
+  .replace('renderProducts();renderCart();', () => 'renderProducts();\n' + readFileSync('checkout.js','utf8'))
+if (!html.includes('id="checkout-note"') || !html.includes('checkout.onclick')) {
+  throw Error('Storefront checkout markup changed')
+}
+writeFileSync('.dist/index.html',html)
 const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map(([,source]) => "'sha256-" + createHash('sha256').update(source).digest('base64') + "'")
 if (!hashes.length) throw Error('Missing storefront script')

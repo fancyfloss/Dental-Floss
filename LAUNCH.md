@@ -9,7 +9,7 @@
 
 ## Stage in the browser
 
-In Cloudflare Dashboard → Workers & Pages → Create application, import the GitHub repository fancyfloss/Dental-Floss as a Worker. Select checkout/stripe-launch as the deployment branch, use project name fancy-floss, repository root, build command npm test and deploy command npx wrangler deploy. Wrangler builds the static assets automatically. If the import screen only offers the default branch, use the CLI workflow below instead. Keep the custom domain on Pages until verification is complete.
+In Cloudflare Dashboard → Workers & Pages → Create application, import the GitHub repository fancyfloss/Dental-Floss as a Worker. Use the default main branch, use project name fancy-floss, repository root, build command npm test and deploy command npx wrangler deploy. Wrangler builds the static assets automatically. The Cloudflare build adds the checkout client. GitHub Pages keeps the order button disabled. Keep the custom domain on Pages until verification is complete.
 
 Under the deployed Worker's Settings → Variables and Secrets, add STRIPE_SECRET_KEY as a Secret using the sandbox key. Keep PAYMENT_MODE unset. Deploy and test the workers.dev address. Never enter the key as a public variable or build argument. This flow does not require a Codex vault key. Follow the account and payment checks below.
 
@@ -36,6 +36,6 @@ Enter only the sandbox secret at the prompt. Leave PAYMENT_MODE unset. Use the w
 ## Cut over only after verification and owner approval
 
 1. Complete Stripe business verification and verify live Tax settings, registrations, receipt settings, product prices and shipping IDs separately. Keep sandbox isolated. Copy wrangler.jsonc to a separate local production config named wrangler.production.jsonc, change name to fancy-floss-production, use verified live IDs and set PAYMENT_MODE in vars to live-approved. Do not put the key in this file.
-2. Add getfancyfloss.com to Cloudflare DNS, preserve all existing email, verification and other DNS records, check DNSSEC and follow Cloudflare's registrar nameserver instructions. Wait for Active. Back up the Pages DNS records. Avoid merging the checkout UI onto Pages while it still serves the domain. Pages cannot run the Worker.
+2. Add getfancyfloss.com to Cloudflare DNS, preserve all existing email, verification and other DNS records, check DNSSEC and follow Cloudflare's registrar nameserver instructions. Wait for Active. Back up the Pages DNS records. Keep the static order button disabled on Pages. Pages cannot run the Worker.
 3. Run npm run build then npx wrangler deploy --config wrangler.production.jsonc. In Workers & Pages → fancy-floss-production → Settings → Domains & Routes add getfancyfloss.com as a Custom Domain, replacing conflicting Pages records at cutover. Disable public workers.dev and preview URLs for production. Confirm the certificate and HTTPS redirect. Verify the storefront, cart and images over HTTPS.
 4. Only after all gates pass run npx wrangler secret put STRIPE_SECRET_KEY --config wrangler.production.jsonc and enter the live secret securely. Confirm a controlled purchase and receipt before announcements. To stop new sessions delete the Worker secret and expire any open Stripe sessions. If needed restore previous DNS records and Pages mapping. Disable the old Pages deployment after successful migration.

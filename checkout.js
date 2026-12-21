@@ -1,0 +1,57 @@
+const checkout = $('checkout');
+const note = $('checkout-note');
+const query = new URLSearchParams(location.search);
+const session = new URLSearchParams(location.hash.slice(1)).get('session');
+if (session || query.has('cancelled')) {
+  history.replaceState(null, '', location.pathname);
+  try {
+    for (const {id,qty} of JSON.parse(sessionStorage.getItem('bag') || '[]')) {
+      const p = PRODUCTS.find(product => product.id === id);
+      if (p && Number.isSafeInteger(qty) && qty > 0 && qty <= 99 && !cart.some(x=>x.id===id))
+        cart.push({id,qty,name:p.name,price:p.price,photo:p.photos[0]});
+    }
+  } catch {}
+  toggleCart(true);
+}
+renderCart();
+if (session) {
+  checkout.disabled = true;
+  note.textContent = 'Checking your payment…';
+  fetch('/api/status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session})})
+    .then(async response => {
+      const result = await response.json();
+      if (!response.ok || !result.paid) throw Error();
+      cart.length = 0;
+      renderCart();
+      note.textContent = result.live ? 'Payment confirmed. Thank you!' : 'Test payment confirmed. No money was charged.';
+      checkout.disabled = false;
+      sessionStorage.removeItem('bag');
+    }).catch(() => {
+      note.textContent = 'Payment unconfirmed. Check your email or contact us before retrying.';
+      checkout.disabled = false;
+    });
+}
+checkout.onclick = async () => {
+  if (!cart.length) return toast('Your bag is empty.');
+  checkout.disabled = true;
+  note.textContent = 'Opening Stripe Checkout…';
+  try {
+    const items = cart.map(({id,qty}) => ({id,quantity:qty}));
+    const response = await fetch('/api/checkout', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items})
+    });
+    const {url} = await response.json();
+    if (!response.ok || new URL(url).origin !== 'https://checkout.stripe.com') throw Error();
+    try { sessionStorage.setItem('bag', JSON.stringify(cart)); } catch {}
+    location.assign(url);
+  } catch {
+    note.textContent = 'Checkout unavailable. Please try again later.';
+    checkout.disabled = false;
+  }
+};
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    checkout.disabled = false;
+    note.textContent = 'Applicable tax included. U.S. shipping $5.99 or free from $45.';
+  }
+});
