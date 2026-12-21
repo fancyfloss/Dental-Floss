@@ -1,6 +1,7 @@
 {
   "name": "fancy-floss",
   "main": "worker.mjs",
+  "build": { "command": "npm run build" },
   "vars": {
     "RATE_FREE": "shr_1UotKaCfxIlvq3IvOIgaK1Ma",
     "RATE_STANDARD": "shr_1UotJxCfxIlvq3IvEfeT3Mgb"

@@ -7,7 +7,13 @@
 3. Under Product catalog → Shipping rates verify RATE_STANDARD and RATE_FREE in wrangler.jsonc belong to this same sandbox, are active fixed USD rates for 599 and 0 cents and both include tax. Substitute matching sandbox IDs if the supplied rates are live. If an existing price or rate has immutable exclusive tax behavior, create an inclusive replacement under the same product where applicable and update IDs before testing. Do not silently change the amount.
 4. In Stripe Tax settings enter your business origin and applicable registrations, verify product and shipping tax codes and confirm fees before activation. Confirm whether the general tangible goods code fits dental floss in your jurisdictions. Check a taxable and a non-taxable US destination against expected tax. A completed calculation alone does not establish compliance. In Settings → Customer emails enable Successful payments. Verify receipt branding, support address and sender. Test receipts can be sent manually from the test payment details. Stripe may limit automatic email in test mode.
 
-## Stage on Cloudflare Workers
+## Stage in the browser
+
+In Cloudflare Dashboard → Workers & Pages → Create application, import the GitHub repository fancyfloss/Dental-Floss as a Worker. Select checkout/stripe-launch as the deployment branch, use project name fancy-floss, repository root, build command npm test and deploy command npx wrangler deploy. Wrangler builds the static assets automatically. If the import screen only offers the default branch, use the CLI workflow below instead. Keep the custom domain on Pages until verification is complete.
+
+Under the deployed Worker's Settings → Variables and Secrets, add STRIPE_SECRET_KEY as a Secret using the sandbox key. Keep PAYMENT_MODE unset. Deploy and test the workers.dev address. Never enter the key as a public variable or build argument. This flow does not require a Codex vault key. Follow the account and payment checks below.
+
+## Stage on Cloudflare Workers via CLI
 
 Use Workers Free within published limits. Keep the existing domain on Pages during testing. Use Node 24 from this branch at the repository root on an authorized machine.
 
