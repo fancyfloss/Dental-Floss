@@ -260,4 +260,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   }
   if(b.dataset.remove!==undefined){cart.splice(Number(b.dataset.remove),1);renderCart()}});
 $('open-cart').onclick=()=>toggleCart(true);$('close-cart').onclick=()=>toggleCart(false);$('backdrop').onclick=()=>toggleCart(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))toggleCart(false)});renderProducts();renderCart();
-</script></body></html>
+</script>
+<script>
+// Follow mouse movement without intercepting touch gestures or gallery controls.
+const lightPointer = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+for (const frame of document.querySelectorAll('.hero-photo, .product .gallery, .refill-grid figure')) {
+  let tick;
+  function resetLight() {
+    cancelAnimationFrame(tick);
+    frame.classList.remove('in-light');
+  }
+  frame.addEventListener('pointermove', event => {
+    if (!lightPointer.matches || event.pointerType === 'touch' || event.target.closest('button')) {
+      resetLight();
+      return;
+    }
+    cancelAnimationFrame(tick);
+    tick = requestAnimationFrame(() => {
+      const rect = frame.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      frame.style.setProperty('--light-x', x * 100 + '%');
+      frame.style.setProperty('--light-y', y * 100 + '%');
+      frame.classList.add('in-light');
+    });
+  }, {passive:true});
+  frame.addEventListener('pointerleave', resetLight);
+  frame.addEventListener('pointercancel', resetLight);
+  lightPointer.addEventListener('change', resetLight);
+}
+</script>
+</body></html>
