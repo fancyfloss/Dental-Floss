@@ -5,6 +5,25 @@ const names = {
   complete: 'Fancy Floss: Complete Set'
 }
 
+// Ignore punctuation and optional branding only in Stripe test mode.
+function matchesName(id, name, live) {
+  if (live) return name === names[id]
+  const normalize = text => text.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^fancyfloss/,'')
+  return normalize(name || '') === normalize(names[id])
+}
+
+function selectPrice(list, id, live) {
+  if (list.has_more) return {issue:'Set an explicit price ID for this large catalog'}
+  if (!list.data.length) return {issue:'No active one-time prices in this sandbox'}
+  const named = list.data.filter(p => p.product?.active && p.livemode === live &&
+    matchesName(id,p.product.name,live))
+  if (!named.length) return {issue:'No matching active product name with a one-time price'}
+  const matches = named.filter(p => p.unit_amount === catalog.get(id) && p.currency === 'usd')
+  if (!matches.length) return {issue:'Missing USD price of $' + catalog.get(id)/100}
+  if (matches.length > 1) return {issue:'Multiple prices match. Set PRICE_' + id.toUpperCase()}
+  return {price:matches[0]}
+}
+
 export const shipping = cents => cents >= 4500 ? 0 : 599
 
 export function quote(items) {
@@ -55,10 +74,12 @@ export default {
           let price
           if (binding) price = await stripe('prices/' + binding)
           else {
-            const matches = prices.data.filter(p => p.product?.active && p.product.name === label
-              && p.unit_amount === amount && p.currency === 'usd' && p.livemode === false)
-            if (prices.has_more || matches.length !== 1) throw Error()
-            price = matches[0]
+            const match = selectPrice(prices, id, false)
+            if (match.issue) {
+              lines.push(label + ' — ' + match.issue)
+              continue
+            }
+            price = match.price
           }
           if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
               || price.unit_amount !== amount || price.transform_quantity) throw Error()
@@ -69,9 +90,8 @@ export default {
       }
       for (const [label, amount] of [['RATE_STANDARD',599],['RATE_FREE',0]]) {
         try {
-          const rate = await stripe('shipping_rates/' + env[label])
-          if (!rate.active || rate.fixed_amount?.amount !== amount || rate.fixed_amount.currency !== 'usd') throw Error()
-          lines.push(label + (rate.tax_behavior === 'inclusive' ? ' OK' : ' — set shipping tax behavior to inclusive'))
+          const {issue} = await resolveRate(env[label], amount)
+          lines.push(label + (issue ? ' — ' + issue : ' OK'))
         } catch {
           lines.push(label + ' — check that this sandbox has the active $' + (amount/100).toFixed(2) + ' USD rate')
         }
@@ -97,11 +117,34 @@ export default {
       if (!res.ok) {
         console.error('Stripe request failed', res.status, res.headers.get('request-id'))
         if (res.status === 401 || res.status === 403) stage = 'Stripe rejected the test credentials or permissions. ' + keyHint
-        throw Error('Stripe')
+        throw Object.assign(Error('Stripe'), {status:res.status})
       }
       const data = await res.json()
       if (data.object !== 'list' && data.livemode !== live) throw Error('Mode')
       return data
+    }
+
+    async function resolveRate(id, amount) {
+      let rate
+      try {
+        rate = await stripe('shipping_rates/' + id)
+      } catch (error) {
+        // Test copies have distinct IDs. Never substitute a live or ambiguous rate.
+        if (live || error.status !== 404) throw error
+        const list = await stripe('shipping_rates?active=true&limit=100')
+        if (list.has_more) return {issue:'Set an explicit test shipping rate ID'}
+        if (!list.data.length) return {issue:'No active shipping rates in this sandbox'}
+        const matches = list.data.filter(r => r.livemode === false && r.active &&
+          r.fixed_amount?.amount === amount && r.fixed_amount.currency === 'usd')
+        if (!matches.length) return {issue:'Missing $' + (amount/100).toFixed(2) + ' USD test rate'}
+        if (matches.length !== 1) return {issue:'Multiple test rates match. Specify the test rate ID'}
+        rate = matches[0]
+        id = rate.id
+      }
+      if (!rate.active || rate.fixed_amount?.amount !== amount || rate.fixed_amount.currency !== 'usd')
+        return {issue:'Check active status, amount and currency'}
+      if (rate.tax_behavior !== 'inclusive') return {issue:'Set shipping tax behavior to inclusive'}
+      return {id}
     }
 
     try {
@@ -123,12 +166,13 @@ export default {
       const cart = quote(body?.items)
       if (!cart) return reply({}, 400)
 
-      const rateId = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
+      const configuredRate = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
       stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active, USD and tax-inclusive.'
-      const rate = await stripe('shipping_rates/' + rateId)
-      if (!rate.active || rate.fixed_amount?.amount !== cart.postage ||
-          rate.fixed_amount.currency !== 'usd' || rate.tax_behavior !== 'inclusive')
+      const {id:rateId, issue} = await resolveRate(configuredRate,cart.postage)
+      if (issue || !rateId) {
+        stage = issue || stage
         throw Error('Shipping rate')
+      }
 
       const params = {
         mode: 'payment', 'payment_method_types[0]': 'card',
@@ -145,15 +189,17 @@ export default {
       if ([...cart.units.keys()].some(id => !binding(id))) {
         const list = await stripe('prices?active=true&type=one_time&limit=100&expand[]=data.product')
         if (list.has_more) throw Error('Set explicit price IDs')
-        prices = list.data
+        prices = list
       }
       await Promise.all([...cart.units].map(async ([id, count], i) => {
         let priceId = binding(id)
         if (!priceId) {
-          const matches = prices.filter(p => p.product.active && p.product.name === names[id]
-            && p.unit_amount === catalog.get(id) && p.currency === 'usd' && p.livemode === live)
-          if (matches.length !== 1) throw Error('Set price ID for ' + id)
-          priceId = matches[0].id
+          const match = selectPrice(prices,id,live)
+          if (match.issue) {
+            stage = names[id] + ' — ' + match.issue
+            throw Error('Price')
+          }
+          priceId = match.price.id
         }
         const price = await stripe('prices/' + priceId)
         if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
