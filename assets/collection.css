@@ -1,22 +1,26 @@
 /* Keep the studio framing tied to the original 4:5 gallery viewport. */
 :root{--paper:#faf7f0;--linen:#eee5d8;--warm-line:#d9cdbb}
-#shop,#faq,.footer{background:var(--paper)}
+#shop,#faq{background:var(--paper)}
 #shop,.product{scroll-margin-top:84px}
 .section{padding-block:clamp(64px,7vw,108px)}
 .section .wrap,.footer-inner,.footer-bottom{max-width:1170px}
 .section-head{margin-bottom:36px}
 .section-note{max-width:395px;line-height:1.7}
 .product .gallery,.refill-grid figure{
- background:linear-gradient(125deg,#d6c5ad44,transparent 25%,#fff9eb88 41%,transparent 52%),linear-gradient(155deg,#f3eade,#e6d7c3 63%,#f7eddf 90%)!important;
+ background:#ebd8c3 url("sunlight.webp") center/cover no-repeat!important;
  position:relative;isolation:isolate
 }
 .gallery:has([data-cover])::before,.refill-grid figure::before{
- content:"";position:absolute;inset:76% 11% 8%;background:radial-gradient(ellipse,#66462650,transparent 68%);filter:blur(5px);transform:rotate(-5deg);z-index:-1
+ content:"";position:absolute;inset:79% 11% 11%;background:radial-gradient(ellipse,#50351da1,transparent 68%);filter:blur(4px);transform:rotate(-5deg);z-index:-1
 }
+.product .gallery:not(:has([data-cover])){background:var(--paper)!important}
+#product-complete .gallery{background-position:60% 50%!important}
+#product-complete .gallery:has([data-cover])::before{inset:73% 3% 9%}
+#product-refill .gallery:has([data-cover])::before{inset:76% 6% 10%}
 .product .gallery>img[data-cover]{transform:translateY(-5%)}
 #main-starter[data-cover]{clip-path:url(#frame-starter)!important}
 #main-refill[data-cover]{clip-path:url(#frame-refill)!important}
-#main-complete[data-cover]{clip-path:url(#frame-complete)!important;transform:translateY(1%) scale(.9)}
+#main-complete[data-cover]{clip-path:url(#frame-complete)!important;transform:translateY(3.2%) scale(.94)}
 .product .gallery-controls{inset:auto 12px 12px auto;gap:8px}
 .product .gallery-controls button{width:44px;height:44px;font-size:24px}
 .photo-dots{display:flex;justify-content:center;margin:4px 0}
@@ -31,11 +35,10 @@
 .refill-section{background:var(--paper)}
 .refill-grid{gap:6%;grid-template-columns:1fr 1fr}
 .refill-grid figure{aspect-ratio:1;margin:0}
-.refill-grid figure img{position:absolute;width:177.71%;max-width:none;height:100%;left:-48%;top:0;clip-path:url(#frame-open)}
+.refill-grid figure img{position:absolute;width:177.71%;max-width:none;height:100%;left:-48%;top:0;transform:scale(.88) translateY(4%);clip-path:url(#frame-open)}
 .story{background:var(--linen);color:var(--ink)}
-.story .section-title,.story .eyebrow,.footer,.footer a,.footer p,.footer .logo,.footer-bottom{color:var(--green)}
+.story .section-title,.story .eyebrow{color:var(--green)}
 .story .button{background:var(--green);color:white;border-color:var(--green)}
-.footer{border-top:1px solid var(--warm-line)}
 @media(max-width:850px){
  .refill-grid{grid-template-columns:1fr;gap:32px}
  .refill-grid figure{order:-1;width:100%;max-width:460px;justify-self:center}
@@ -47,7 +50,6 @@
  .photo-dot{width:44px;height:44px}
  .story{padding:64px 6%}
 }
-.footer .logo{font-size:32px}
 .product .gallery{touch-action:pan-y pinch-zoom}
 .product .gallery>img[data-cover],.refill-grid figure img{filter:saturate(1.1) contrast(1.04)!important}
 .section-note,.step,.benefit p,.faq p{font-size:15px;line-height:1.7}
@@ -70,4 +72,34 @@
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  .drawer,.button{transition:none}
+}
+
+.footer{background:#203d30;color:#fff9ef;padding:clamp(44px,6vw,90px) 6% 32px}
+.footer .logo{font-size:clamp(48px,5vw,76px);color:inherit;line-height:1.2;display:inline-block}
+.footer p,.footer-links a{font-size:clamp(16px,1.3vw,19px);line-height:1.65;color:inherit}
+.footer p{margin:18px 0 0;text-wrap:pretty}
+.footer-inner{align-items:center}
+.footer-links a{display:inline-flex;align-items:center;min-height:44px}
+.footer-links a:hover{text-decoration:underline;text-underline-offset:5px}
+.footer-bottom{margin-top:42px;padding-top:22px;border-color:#ffffff47;color:#e3e9de;font-size:14px}
+@media(max-width:650px){
+ .footer-links{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+ .footer-bottom{margin-top:26px}
+}
+/* Different framings of the same tabletop, leaving the labels unmirrored. */
+#product-complete .gallery:has([data-cover]){background-size:140% auto!important;background-position:66% 64%!important}
+#product-refill .gallery:has([data-cover])::after{
+ content:"";position:absolute;inset:0;z-index:-2;transform:scaleX(-1);
+ background:url("sunlight.webp") 18% 65%/119% auto
+}
+#product-refill .gallery:has([data-cover])::before{inset:80% 14% 13%;filter:blur(3px)}
+#product-complete .gallery:has([data-cover])::before{inset:76% 0 13%}
+.refill-grid figure::before{inset:78% 23% 10%}
+#main-refill[data-cover]{transform:translateY(-3%)}
+#main-complete[data-cover]{filter:brightness(1.08) saturate(1.08)!important}
+.product .gallery:has([data-cover]),.refill-grid figure{
+ background-color:#efe4d2!important;background-blend-mode:normal
+}
+.product .gallery:has([data-cover])::before,.refill-grid figure::before{
+ background:radial-gradient(ellipse at 54% 50%,#50351d99,transparent 67%)
 }
