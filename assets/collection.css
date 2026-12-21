@@ -6,11 +6,11 @@
 .section .wrap,.footer-inner,.footer-bottom{max-width:1170px}
 .section-head{margin-bottom:36px}
 .section-note{max-width:395px;line-height:1.7}
-.product .gallery,.refill-grid figure{
+.product .gallery{
  background:#ebd8c3 url("sunlight.webp") center/cover no-repeat!important;
  position:relative;isolation:isolate
 }
-.gallery:has([data-cover])::before,.refill-grid figure::before{
+.gallery:has([data-cover])::before{
  content:"";position:absolute;inset:79% 11% 11%;background:radial-gradient(ellipse,#50351da1,transparent 68%);filter:blur(4px);transform:rotate(-5deg);z-index:-1
 }
 .product .gallery:not(:has([data-cover])){background:var(--paper)!important}
@@ -34,14 +34,15 @@
 .product .add{width:100%;font-size:12px;letter-spacing:.12em}
 .refill-section{background:var(--paper)}
 .refill-grid{gap:6%;grid-template-columns:1fr 1fr}
-.refill-grid figure{aspect-ratio:1;margin:0}
-.refill-grid figure img{position:absolute;width:177.71%;max-width:none;height:100%;left:-48%;top:0;transform:scale(.88) translateY(4%);clip-path:url(#frame-open)}
+/* Keep the original tabletop and the entire open case within the central backdrop. */
+.refill-grid figure{aspect-ratio:4/5;margin:0;width:min(100%,420px);justify-self:center;overflow:hidden}
+.refill-grid figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:59% center}
 .story{background:var(--linen);color:var(--ink)}
 .story .section-title,.story .eyebrow{color:var(--green)}
 .story .button{background:var(--green);color:white;border-color:var(--green)}
 @media(max-width:850px){
  .refill-grid{grid-template-columns:1fr;gap:32px}
- .refill-grid figure{order:-1;width:100%;max-width:460px;justify-self:center}
+ .refill-grid figure{order:-1}
  .section-head{display:block}
  .section-note{margin-top:16px}
  .products{grid-template-columns:1fr;max-width:440px;gap:52px;margin:auto}
@@ -51,7 +52,7 @@
  .story{padding:64px 6%}
 }
 .product .gallery{touch-action:pan-y pinch-zoom}
-.product .gallery>img[data-cover],.refill-grid figure img{filter:saturate(1.1) contrast(1.04)!important}
+.product .gallery>img[data-cover]{filter:saturate(1.1) contrast(1.04)!important}
 .section-note,.step,.benefit p,.faq p{font-size:15px;line-height:1.7}
 .gallery-controls button:focus-visible,.photo-dot:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .drawer{height:100dvh}
@@ -94,13 +95,12 @@
 }
 #product-refill .gallery:has([data-cover])::before{inset:80% 14% 13%;filter:blur(3px)}
 #product-complete .gallery:has([data-cover])::before{inset:76% 0 13%}
-.refill-grid figure::before{inset:78% 23% 10%}
 #main-refill[data-cover]{transform:translateY(-3%)}
 #main-complete[data-cover]{filter:brightness(1.08) saturate(1.08)!important}
-.product .gallery:has([data-cover]),.refill-grid figure{
+.product .gallery:has([data-cover]){
  background-color:#efe4d2!important;background-blend-mode:normal
 }
-.product .gallery:has([data-cover])::before,.refill-grid figure::before{
+.product .gallery:has([data-cover])::before{
  background:radial-gradient(ellipse at 54% 50%,#50351d99,transparent 67%)
 }
 
