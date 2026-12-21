@@ -103,3 +103,19 @@
 .product .gallery:has([data-cover])::before,.refill-grid figure::before{
  background:radial-gradient(ellipse at 54% 50%,#50351d99,transparent 67%)
 }
+
+#shop{padding-top:clamp(40px,4vw,68px)}
+.collection-intro{text-align:center;color:var(--green);margin:0 auto clamp(28px,3vw,44px)}
+.collection-intro h2{margin:8px auto 18px;font:400 clamp(52px,5.6vw,86px)/1.08 'DM Serif Display',Georgia,serif;letter-spacing:-.035em}
+.collection-intro em{font-weight:400;color:#487052}
+.collection-intro nav{display:flex;justify-content:center;gap:clamp(16px,3vw,42px)}
+.collection-intro a{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;text-decoration:underline;text-decoration-color:#a5b79e;text-underline-offset:7px}
+.collection-intro a:hover{text-decoration-color:currentColor}
+.collection-intro a span{font-size:18px;color:#a65b37}
+@media(max-width:650px){
+ .collection-intro em{display:block}
+ .collection-intro h2{font-size:clamp(46px,12vw,60px)}
+ .collection-intro a{font-size:14px;gap:5px}
+ .collection-intro svg{width:64px;height:41px}
+}
+.product:target .gallery{outline:2px solid #729477;outline-offset:5px}
