@@ -31,8 +31,18 @@ export default {
     const { pathname, origin } = new URL(request.url)
     const live = env.PAYMENT_MODE === 'live-approved'
     if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
-    const key = env.STRIPE_SECRET_KEY
-    if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return reply({}, 503)
+    const staging = !live && new URL(request.url).hostname.endsWith('.workers.dev')
+    const key = env.STRIPE_SECRET_KEY?.trim()
+    const keyHint = 'In Cloudflare, open fancy-floss → Settings → Variables and Secrets. Set STRIPE_SECRET_KEY as a Secret using the Stripe test key, then deploy.'
+    if (staging && pathname === '/api/setup' && request.method === 'GET') {
+      const message = key?.startsWith('sk_test_')
+        ? 'Test key detected. Try Test checkout in the bag to verify the Stripe connection.'
+        : keyHint
+      return new Response(message, {headers: {'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}})
+    }
+    const unavailable = hint => reply(staging ? {hint} : {}, 503)
+    let stage = 'Stripe could not complete the request.'
+    if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return unavailable(keyHint)
 
     async function stripe(path, params) {
       const res = await fetch('https://api.stripe.com/v1/' + path, {
@@ -42,6 +52,7 @@ export default {
       })
       if (!res.ok) {
         console.error('Stripe request failed', res.status, res.headers.get('request-id'))
+        if (res.status === 401 || res.status === 403) stage = 'Stripe rejected the test credentials or permissions. ' + keyHint
         throw Error('Stripe')
       }
       const data = await res.json()
@@ -69,6 +80,7 @@ export default {
       if (!cart) return reply({}, 400)
 
       const rateId = cart.postage ? env.RATE_STANDARD : env.RATE_FREE
+      stage = 'Check the ' + (cart.postage ? '$5.99' : 'free') + ' shipping rate in this Stripe sandbox. It must be active, USD and tax-inclusive.'
       const rate = await stripe('shipping_rates/' + rateId)
       if (!rate.active || rate.fixed_amount?.amount !== cart.postage ||
           rate.fixed_amount.currency !== 'usd' || rate.tax_behavior !== 'inclusive')
@@ -83,6 +95,7 @@ export default {
         success_url: origin + '/#session={CHECKOUT_SESSION_ID}',
         cancel_url: origin + '/?cancelled=1'
       }
+      stage = 'Check the sandbox product names and active one-time USD prices. Prices must include tax.'
       const binding = id => env['PRICE_' + id.toUpperCase()]
       let prices
       if ([...cart.units.keys()].some(id => !binding(id))) {
@@ -105,13 +118,14 @@ export default {
         params['line_items[' + i + '][price]'] = priceId
         params['line_items[' + i + '][quantity]'] = count
       }))
+      stage = 'Stripe could not create checkout. Check Stripe Tax setup and the latest Checkout Session request in Stripe Workbench.'
       const session = await stripe('checkout/sessions', params)
       if (session.amount_subtotal !== cart.subtotal ||
           new URL(session.url).origin !== 'https://checkout.stripe.com') throw Error('Session')
       return reply({ url: session.url })
     } catch (error) {
       console.error('Checkout unavailable')
-      return reply({}, 503)
+      return unavailable(stage)
     }
   }
 }
