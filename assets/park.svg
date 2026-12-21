@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="490" viewBox="0 0 620 490">
+ <defs>
+  <clipPath id="arch"><path d="M60 480V257a250 247 0 0 1 500 0v223Z"/></clipPath>
+  <path id="leaf" d="M0 0Q-31 -55 -74 -18Q-30 -37 0 0Z"/>
+  <g id="palm" fill="#284c3d">
+   <path d="M-12 279Q4 102 -4 0H3Q12 105 4 279Z"/>
+   <use href="#leaf"/><use href="#leaf" transform="scale(-1 1)"/>
+   <use href="#leaf" transform="rotate(-37)"/><use href="#leaf" transform="scale(-1 1) rotate(-40)"/>
+   <use href="#leaf" transform="rotate(-68) scale(.83)"/><use href="#leaf" transform="scale(-1 1) rotate(-72) scale(.8)"/>
+   <use href="#leaf" transform="rotate(38) scale(.8)"/><use href="#leaf" transform="scale(-1 1) rotate(46) scale(.7)"/>
+  </g>
+  <pattern id="windows" width="9" height="11" patternUnits="userSpaceOnUse"><path d="M3 0v5" stroke="#f5eddf" stroke-width="3"/></pattern>
+  <path id="city" d="M117 300v-74h44v-15h17v22h24v-44h20v43h17v-25h24v-38h14v50h12l14-85 11 85h12v-30h18v12h13v-57q13-40 26 0v87h12v-51h16v36h14v-13h36v24h44v73Z"/>
+ </defs>
+ <g clip-path="url(#arch)">
+  <path fill="#ccdcde" d="M0 0h620v490H0Z"/>
+  <circle cx="268" cy="117" r="53" fill="#fff0d7"/>
+  <path fill="#a9bcbc" d="M0 170q100-30 230 74Q470 210 620 150v200H0Z"/>
+  <use href="#city" fill="#788e8d"/><use href="#city" fill="url(#windows)"/>
+  <path fill="#dbac83" d="M0 300l138-45 36 10 35-22 24 9 22-17 36 29 81-30 26 12 70-14 152 60v80H0Z"/>
+  <path fill="#fff1da" d="M98 333v-61l38-15 25 16v39h17v-45l31-22 21 12v55h5v-50l25-21 19 16v49h22v-31l37-21 21 7v44h22v-42l58-22 75 22v70Z"/>
+  <path fill="#8f9e75" d="M0 257q268 95 620 0v233H0Z"/>
+  <path fill="#547360" d="M0 390Q274 253 620 384v106H0Z"/>
+  <use href="#palm" transform="translate(193 164) rotate(6) scale(.66)"/>
+  <use href="#palm" transform="translate(410 211) rotate(-7) scale(.52)"/>
+  <use href="#palm" transform="translate(118 90) rotate(-5) scale(1.09)"/>
+  <use href="#palm" transform="translate(516 143) rotate(5) scale(.99)"/>
+  <path d="M0 319Q239 463 620 360V500H0Z" fill="#365744"/>
+  <path d="M-13 424C240 325 414 500 650 382" stroke="#b5ba91" stroke-width="2" fill="none"/>
+  <path d="M0 490Q330 451 620 327V490Z" fill="#234638"/>
+  <path d="M396 88q7-3 13 4 7-10 16-8m-57 21q7-4 11 2 3-7 10-6" stroke="#35534c" stroke-width="1.8" fill="none"/>
+ </g>
+</svg>
