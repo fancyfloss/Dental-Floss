@@ -121,14 +121,24 @@ export default {
         for (const subtotal of [4400,4800]) {
           const postage = shipping(subtotal)
           const total = subtotal + postage
-          const verified = list.data.some(s =>
+          const matches = list.data.filter(s =>
             s.livemode === false && s.metadata?.store === 'fancy-floss' &&
-            s.status === 'complete' && s.payment_status === 'paid' && s.currency === 'usd' &&
-            s.amount_subtotal === subtotal && s.total_details?.amount_shipping === postage &&
-            s.automatic_tax?.status === 'complete' && s.amount_total === total &&
-            s.metadata.expected === String(total))
+            s.status === 'complete' && s.currency === 'usd' && s.amount_subtotal === subtotal)
+          function issue(s) {
+            if (s.payment_status !== 'paid') return 'payment unconfirmed'
+            if (s.automatic_tax?.status !== 'complete') return 'tax calculation incomplete'
+            const fee = s.total_details?.amount_shipping ?? s.shipping_cost?.amount_total
+            if (fee == null) return 'shipping amount missing'
+            if (fee !== postage) return 'shipping amount differs'
+            if (s.amount_total !== total) return 'total differs'
+            if (s.metadata.expected !== String(total)) return 'order metadata differs'
+            return null
+          }
+          const verified = matches.some(s => !issue(s))
+          const reason = matches.length ? issue(matches[0]) :
+            'no completed test checkout found for this subtotal. Open ' + origin + '/?sample=' + subtotal/100 + ' and finish Test checkout'
           lines.push('$' + subtotal/100 + ' + $' + (postage/100).toFixed(2) + ' shipping = $' +
-            (total/100).toFixed(2) + (verified ? ' — paid, tax calculation complete' : ' — not verified'))
+            (total/100).toFixed(2) + (verified ? ' — paid, tax calculation complete' : ' — not verified (' + reason + ')'))
         }
         lines.push('Checks the last 100 completed test sessions. Live tax registrations and receipts must be checked separately.')
         return report(lines.join('\n'))

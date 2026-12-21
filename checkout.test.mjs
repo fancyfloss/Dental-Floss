@@ -244,3 +244,19 @@ test('launch check verifies both test totals and excludes customer data and inva
   free.livemode=true
   assert.equal((await check()).match(/not verified/g).length,2)
 })
+
+test('free shipping needs explicit zero and explains absent orders',async t=>{
+  const data=[]
+  t.mock.method(globalThis,'fetch',()=>Response.json({object:'list',data}))
+  const check=async()=> (await worker.fetch(new Request(testStore+'/api/launch-check'),env)).text()
+  assert.match(await check(),/no completed test checkout found.*sample=48/)
+  const order={livemode:false,metadata:{store:'fancy-floss',expected:'4800'},currency:'usd',
+    status:'complete',payment_status:'paid',automatic_tax:{status:'complete'},
+    amount_subtotal:4800,total_details:{amount_shipping:null},amount_total:4800}
+  data.push(order)
+  assert.match(await check(),/shipping amount missing/)
+  order.shipping_cost={amount_total:0}
+  assert.match(await check(),/48.00 — paid, tax calculation complete/)
+  order.total_details.amount_shipping=599
+  assert.match(await check(),/shipping amount differs/)
+})
