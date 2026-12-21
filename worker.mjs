@@ -33,20 +33,64 @@ export default {
     if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
     const staging = !live && new URL(request.url).hostname.endsWith('.workers.dev')
     const key = env.STRIPE_SECRET_KEY?.trim()
+    let stage = 'Stripe could not complete the request.'
     const keyHint = 'In Cloudflare, open fancy-floss → Settings → Variables and Secrets. Set STRIPE_SECRET_KEY as a Secret using the Stripe test key, then deploy.'
     if (staging && pathname === '/api/setup' && request.method === 'GET') {
-      const message = key?.startsWith('sk_test_')
-        ? 'Test key detected. Try Test checkout in the bag to verify the Stripe connection.'
-        : keyHint
-      return new Response(message, {headers: {'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}})
+      const report = lines => new Response(lines.join('\n'), {
+        headers: {'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}
+      })
+      if (!key?.startsWith('sk_test_')) return report([keyHint])
+      const lines = ['Fancy Floss · Stripe test mode']
+      let prices
+      try {
+        prices = await stripe('prices?active=true&type=one_time&limit=100&expand[]=data.product')
+      } catch {
+        return report(['Could not read Stripe test prices. Check the test key and its permissions in Cloudflare.'])
+      }
+      lines.push('Stripe connection OK')
+      for (const [id, amount] of catalog) {
+        const label = names[id]
+        const binding = env['PRICE_' + id.toUpperCase()]
+        try {
+          let price
+          if (binding) price = await stripe('prices/' + binding)
+          else {
+            const matches = prices.data.filter(p => p.product?.active && p.product.name === label
+              && p.unit_amount === amount && p.currency === 'usd' && p.livemode === false)
+            if (prices.has_more || matches.length !== 1) throw Error()
+            price = matches[0]
+          }
+          if (!price.active || price.type !== 'one_time' || price.currency !== 'usd'
+              || price.unit_amount !== amount || price.transform_quantity) throw Error()
+          lines.push(label + (price.tax_behavior === 'inclusive' ? ' OK' : ' — set price tax behavior to inclusive'))
+        } catch {
+          lines.push(label + ' — check the active $' + amount/100 + ' test price and product name')
+        }
+      }
+      for (const [label, amount] of [['RATE_STANDARD',599],['RATE_FREE',0]]) {
+        try {
+          const rate = await stripe('shipping_rates/' + env[label])
+          if (!rate.active || rate.fixed_amount?.amount !== amount || rate.fixed_amount.currency !== 'usd') throw Error()
+          lines.push(label + (rate.tax_behavior === 'inclusive' ? ' OK' : ' — set shipping tax behavior to inclusive'))
+        } catch {
+          lines.push(label + ' — check that this sandbox has the active $' + (amount/100).toFixed(2) + ' USD rate')
+        }
+      }
+      try {
+        const settings = await stripe('tax/settings')
+        lines.push(settings.status === 'active' ? 'Stripe Tax active' : 'Complete Stripe Tax setup in the sandbox')
+      } catch {
+        lines.push('Could not verify Stripe Tax settings')
+      }
+      lines.push('No payment attempted. A test checkout is still required.')
+      return report(lines)
     }
     const unavailable = hint => reply(staging ? {hint} : {}, 503)
-    let stage = 'Stripe could not complete the request.'
     if (!key?.startsWith(live ? 'sk_live_' : 'sk_test_')) return unavailable(keyHint)
 
     async function stripe(path, params) {
       const res = await fetch('https://api.stripe.com/v1/' + path, {
-        method: params ? 'POST' : 'GET',
+        method: params ? 'POST' : 'GET', signal: AbortSignal.timeout(8000),
         headers: { Authorization: 'Bearer ' + key, 'Stripe-Version': '2025-09-30.clover' },
         body: params && new URLSearchParams(params)
       })
