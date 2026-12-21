@@ -116,3 +116,46 @@ test('test-only setup help never returns credentials', async t => {
   const prod = await worker.fetch(new Request(origin+'/api/setup'), env)
   assert.equal(prod.status,404)
 })
+
+test('sandbox resolves a unique copied shipping rate and product, never guesses duplicates', async t => {
+  const price = {active:true,livemode:false,currency:'usd',type:'one_time',unit_amount:800,
+    product:{active:true,name:'Starter Pack'},id:'price_test',tax_behavior:'inclusive'}
+  const rates = [{active:true,livemode:false,id:'shr_copy',tax_behavior:'inclusive',
+    fixed_amount:{amount:599,currency:'usd'}}]
+  let sessions = 0
+  t.mock.method(globalThis,'fetch',(url,opts)=>{
+    if (url.endsWith('/shipping_rates/standard')) return new Response(null,{status:404})
+    if (url.includes('shipping_rates?')) return Response.json({object:'list',data:rates})
+    if (url.includes('prices?')) return Response.json({object:'list',data:[price]})
+    if (url.endsWith('/prices/price_test')) return Response.json(price)
+    sessions++
+    assert.equal(opts.body.get('shipping_options[0][shipping_rate]'),'shr_copy')
+    return Response.json({livemode:false,amount_subtotal:800,url:'https://checkout.stripe.com/test'})
+  })
+  const config = {...env,PRICE_STARTER:undefined}
+  assert.equal((await checkout([starter(1)],config)).status,200)
+  rates.push({...rates[0],id:'shr_second'})
+  assert.equal((await checkout([starter(1)],config)).status,503)
+  assert.equal(sessions,1)
+})
+
+test('live checkout never substitutes a missing shipping rate', async t=>{
+  const api = t.mock.method(globalThis,'fetch',()=>new Response(null,{status:404}))
+  const config = {...env,PAYMENT_MODE:'live-approved',STRIPE_SECRET_KEY:'sk_live_fake'}
+  assert.equal((await checkout([starter(1)],config)).status,503)
+  assert.equal(api.mock.callCount(),1)
+})
+
+test('empty sandbox is identified without creating products or sessions', async t=>{
+  t.mock.method(globalThis,'fetch',(url,opts)=>{
+    assert.equal(opts.method,'GET')
+    if (url.includes('/shipping_rates/')) return new Response(null,{status:404})
+    if (url.includes('/tax/settings')) return Response.json({livemode:false,status:'active'})
+    return Response.json({object:'list',data:[]})
+  })
+  const res = await worker.fetch(new Request('https://test.workers.dev/api/setup'),{
+    STRIPE_SECRET_KEY:'sk_test_fake',RATE_STANDARD:'standard',RATE_FREE:'free'})
+  const report = await res.text()
+  assert.match(report,/No active one-time prices/)
+  assert.match(report,/No active shipping rates/)
+})
