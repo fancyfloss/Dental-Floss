@@ -260,3 +260,16 @@ test('free shipping needs explicit zero and explains absent orders',async t=>{
   order.total_details.amount_shipping=599
   assert.match(await check(),/shipping amount differs/)
 })
+
+test('store status identifies production routing without exposing credentials or calling Stripe', async t=>{
+  const api=t.mock.method(globalThis,'fetch',()=>{throw Error('Unexpected request')})
+  const url='https://getfancyfloss.com/api/store-status'
+  const read=async config=>(await worker.fetch(new Request(url),config)).text()
+  assert.match(await read({}),/mode is off/)
+  const config={PAYMENT_MODE:'live-approved',RATE_STANDARD:'standard',RATE_FREE:'free'}
+  assert.match(await read(config),/Check live Stripe/)
+  const result=await read({...config,STRIPE_SECRET_KEY:'sk_live_fake'})
+  assert.match(result,/Live settings present/)
+  assert.doesNotMatch(result,/sk_live/)
+  assert.equal(api.mock.callCount(),0)
+})

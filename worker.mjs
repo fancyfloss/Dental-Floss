@@ -50,6 +50,17 @@ export default {
     const { pathname, origin } = new URL(request.url)
     const live = env.PAYMENT_MODE === 'live-approved'
     if (live && origin !== 'https://getfancyfloss.com') return reply({}, 403)
+    if (pathname === '/api/store-status' && request.method === 'GET') {
+      const configured = live && env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_')
+        && env.RATE_STANDARD && env.RATE_FREE
+      const message = origin !== 'https://getfancyfloss.com' ? 'Outside production.'
+        : !live ? 'Production route reached. Live payment mode is off.'
+        : !configured ? 'Production route reached. Check live Stripe key and shipping configuration.'
+        : 'Production route reached. Live settings present. Stripe credentials, tax and payment processing have not been tested by this check.'
+      return new Response(message, { headers:{
+        'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'
+      }})
+    }
     // A DNS cutover must never send paying customers through a sandbox session.
     if (!live && origin === 'https://getfancyfloss.com') return reply({}, 503)
     const staging = !live && new URL(request.url).hostname.endsWith('.workers.dev')

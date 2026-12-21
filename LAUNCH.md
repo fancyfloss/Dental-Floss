@@ -45,3 +45,9 @@ Enter only the sandbox secret at the prompt. Leave PAYMENT_MODE unset. Use the w
 ### Empty sandbox only
 
 On fancy-floss.gaiahealthsf.workers.dev, open /?sample=44 or /?sample=48 and select Test checkout. Opening the link alone makes no Stripe changes. The first valid checkout in an empty sandbox creates three test products with inclusive one-time USD prices and two inclusive shipping rates. Only fixed server-defined records are permitted. The Worker requires Stripe test credentials and a non-live balance check before initialization. Stripe idempotency keys and fixture metadata allow interrupted setup to resume. Existing unrelated active rates or one-time prices, explicit price IDs or a paginated catalog skip this setup. The live store never initializes records. Check /api/setup after initialization and confirm tax, receipts and address collection separately.
+
+### Existing GitHub Pages DNS records
+
+When using a Worker Route instead of a Custom Domain, keep all four GitHub apex A records. Verify Cloudflare Universal SSL is active, set SSL/TLS to Full (strict) with a valid GitHub Pages origin certificate, and set all four apex records to Proxied. Under fancy-floss-production → Domains add the route getfancyfloss.com/* with fail closed. Check the route after deployments. Leave email records untouched. Keep the Pages origin available while using this arrangement. Verify www redirects to the apex. Purge the homepage URL if stale.
+
+Open https://getfancyfloss.com/checkout-check.html in a private window. GitHub Pages means the static fallback was served. Cloudflare means the checkout assets are present. Follow the configuration link to check the API route without contacting Stripe or initiating payment. A 404 can indicate an outdated deployment. Confirm that production builds main with the production config. Neither page verifies Stripe account settings.
