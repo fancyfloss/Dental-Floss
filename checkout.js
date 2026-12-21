@@ -1,5 +1,9 @@
 const checkout = $('checkout');
 const note = $('checkout-note');
+if (location.hostname.endsWith('.workers.dev')) {
+  document.querySelector('.announcement').textContent = 'Test store · No real orders or payments';
+  checkout.textContent = 'Test checkout';
+}
 const query = new URLSearchParams(location.search);
 const session = new URLSearchParams(location.hash.slice(1)).get('session');
 if (session || query.has('cancelled')) {
