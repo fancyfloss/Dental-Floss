@@ -204,3 +204,73 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
 #checkout-note.checkout-error{padding:10px 12px;background:#f9e4d9;color:#743420;font-size:14px;border-radius:10px}
 .drawer{overflow-y:auto}
 .drawer .cart-items{min-height:84px}
+
+/* A wide opening spread, followed by a narrower reading measure. */
+.header-inner{display:grid;grid-template-columns:1fr auto 1fr;max-width:1580px;padding:13px 5vw}
+.header .logo{grid-column:2;grid-row:1;font-size:40px}
+.header .nav{grid-column:1;grid-row:1;gap:clamp(18px,2.2vw,40px)}
+.header .bag-btn{justify-self:end;font:500 14px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;padding:0}
+.bag-btn svg{vertical-align:middle;margin-right:7px}
+.hero{max-width:1680px;padding:0;gap:0;grid-template-columns:48% 52%;background:#f4eddf;overflow:hidden}
+.hero-copy{position:relative;align-self:stretch;padding:8% 6% 12% 14%}
+.hero h1{font-size:clamp(56px,6.65vw,110px);line-height:1.01;letter-spacing:-.045em}
+.hero p{max-width:365px;margin:0 0 30px}
+.hero .hero-photo{width:100%;max-width:none;aspect-ratio:1.06;border-radius:0!important}
+.hero .hero-photo img{object-position:50% 64%}
+.hero .hero-photo.in-light{transform:none}
+.hero-photo.in-light img{scale:1.13}
+.hero .button span{font-size:20px;line-height:1;margin-left:6px}
+.thread{position:absolute;left:0;bottom:0;width:100%;color:#a87b4a;opacity:.66;pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.19em}
+.collection-intro{text-align:left;display:flex;align-items:end;justify-content:space-between;gap:24px}
+.collection-intro h2{margin:12px 0 0}
+.collection-intro p{font-size:16px;color:#536355;padding-bottom:5px}
+#shop .gallery,#shop .gallery>img{border-radius:9px!important}
+.refill-grid figure{order:-1;margin:0;width:min(100%,480px)}
+.refill-grid{align-items:center}
+.refill-grid figure,.refill-grid figure img{border-radius:50% 50% 6px 6px!important}
+.refill-section{background:#e6ebdf}
+.story{background:#f6eddf}
+.story-inner,.faq{max-width:1170px;display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;text-align:left}
+.story p{margin:18px 0;max-width:465px;font-size:16px}
+.story .section-title{font-size:clamp(39px,4vw,65px)}
+.park{text-align:center;color:#815d3d;font:500 27px 'Dancing Script',cursive}
+.park img{width:100%;height:auto;margin:0 auto 14px}
+.faq{align-items:start;grid-template-columns:2fr 3fr}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 17px 'DM Sans',sans-serif}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:24px;font-weight:300;line-height:1}
+.faq details[open] summary:after{content:"−"}
+@media(min-width:851px) and (max-width:1100px){
+ .hero-copy{padding:45px 4% 75px 10%}
+ .hero .hero-photo{height:100%;aspect-ratio:auto;min-height:495px}
+ .hero-actions{gap:14px}
+ .hero-actions .button{padding-inline:16px}
+}
+@media(max-width:850px){
+ .header-inner{gap:6px;padding:8px 5%}
+ .header .logo{font-size:clamp(26px,7vw,34px)}
+ .header .nav a[href="#shop"]{display:flex}
+ .header .bag-btn{font-size:13px}
+ .bag-btn svg{width:16px;margin-right:1px}
+ .hero .hero-photo{height:auto;aspect-ratio:1.23;max-height:460px}
+ .hero-copy{padding:28px 6% 54px;align-items:center}
+ .hero h1{font-size:clamp(46px,12vw,68px)}
+ .hero p{margin-bottom:18px;line-height:1.5}
+ .hero-actions .button{padding:14px 16px;font-size:14px}
+ .hero-actions{gap:12px;flex-wrap:wrap}
+ .thread{height:48px}
+ .collection-intro{display:block;text-align:center;margin-bottom:12px}
+ .collection-intro h2{margin-bottom:12px}
+ .collection-intro p{font-size:15px}
+ .story-inner,.faq{display:block}
+ .story-copy,.faq{max-width:530px;margin:auto}
+ .park{max-width:400px;margin:22px auto 0}
+ .story p{margin:16px 0}
+ .refill-grid{max-width:530px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero:hover .thread path{stroke-dasharray:900;animation:unspool 1.6s ease-out}
+ @keyframes unspool{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+}
