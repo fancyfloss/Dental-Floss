@@ -298,3 +298,34 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
  .christmas .announcement::before,.christmas .announcement::after{margin-inline:5px}
 }
 @media(max-width:850px){.gift-photo .hero .hero-photo{max-height:none}}
+
+/* Christmas lights and cranberry buttons */
+.christmas .thread{opacity:1;color:#997039}
+.christmas .thread circle{stroke:#fff3c7;stroke-width:1.5;filter:drop-shadow(0 0 5px #ffb321)}
+.christmas body .button:is(a,button),.christmas body .button:is(:hover,:focus-visible,:active){
+ position:relative;overflow:hidden;color:white!important;border-color:#95132a!important;
+ background:linear-gradient(110deg,#9d102a,#bf2039 50%,#950d27)!important;
+ border-radius:6px!important;box-shadow:inset 0 1px #ffffff42,0 4px 12px #76112a22!important}
+.christmas body .button::before,.christmas body .button::after{
+ content:"";position:absolute;pointer-events:none}
+.christmas body .button::before{
+ inset:0;background:url(glint.svg) left 6px top 5px / 14px 17px no-repeat,url(glint.svg) right 6px bottom 5px / 13px 16px no-repeat}
+.christmas body .button::after{
+ inset:0;background:linear-gradient(108deg,transparent 32%,#ffd77633 43%,#fff9d888 49%,transparent 59%);transform:translateX(-105%)}
+.flurry{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;container-type:size}
+.flurry i{position:absolute;top:-30px;width:5px;height:5px;background:#fffef3;border-radius:50%;box-shadow:0 0 7px white}
+.flurry i:nth-child(3n){width:3px;height:3px;opacity:.75}
+.flurry i:nth-child(5n){width:19px;height:23px;background:url(glint.svg) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 0 4px white)}
+.gold-spark{position:fixed;pointer-events:none;width:20px;height:23px;margin:-12px 0 0 -10px;z-index:9999;background:url(glint.svg) center/contain no-repeat;filter:drop-shadow(0 0 3px #f2ac2f)}
+@media(prefers-reduced-motion:no-preference){
+ .christmas .thread circle{animation:festive-glow 2.2s ease-in-out infinite alternate}
+ .christmas .button:not(:disabled)::before{animation:festive-glow 1.7s ease-in-out infinite alternate}
+ .christmas .button:not(:disabled)::after{animation:satin 6s ease-in-out infinite}
+ .christmas .button:not(:disabled):is(:hover,:focus-visible,:active)::after{animation:glimmer .85s ease-out}
+ .flurry i{animation:drift linear infinite}
+ @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(22px,55cqh)}100%{transform:translate(-12px,calc(100cqh + 55px))}}
+ @keyframes festive-glow{from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 6px #ffce4b) brightness(1.3)}}
+ @keyframes satin{0%,77%{transform:translateX(-105%)}100%{transform:translateX(105%)}}
+ @keyframes glimmer{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+}
+@media(max-width:500px){.christmas .hero-actions .button{padding-inline:23px}}

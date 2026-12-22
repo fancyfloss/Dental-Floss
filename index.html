@@ -137,7 +137,7 @@ body{background:#f4efe5;color:#263a30}
   .hero p{margin-bottom:20px}
   .hero .micro{margin-top:18px;letter-spacing:.04em}
 }
-</style><link rel="stylesheet" href="assets/collection.css?v=winter26"></head><body>
+</style><link rel="stylesheet" href="assets/collection.css?v=sparkle26"></head><body>
 <div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav><button class="bag-btn" id="open-cart" type="button"><svg width="19" height="22" viewBox="0 0 20 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 7h14l1.5 14h-17zM6.5 10V5a3.5 3.5 0 017 0v5"/></svg> Bag (<span id="bag-count">0</span>)</button></div></header>
 <main id="top"><section class="hero"><div class="hero-copy">
 <span class="eyebrow">Refillable dental floss</span>
@@ -184,9 +184,63 @@ body{background:#f4efe5;color:#263a30}
   photo.addEventListener('error', restorePhoto)
   photo.alt = 'Blue Fancy Floss dispenser on a gift tied with burgundy velvet, beside a fir branch'
   photo.src = 'assets/christmas.webp'
+  const hero = document.querySelector('.hero')
+  const strand = hero.querySelector('.thread')
+  const wire = strand.querySelector('path')
+  const length = wire.getTotalLength()
+  const decor = []
+  for (let i=0; i<19; i++) {
+    const point = wire.getPointAtLength(length*(i+.5)/19)
+    const bulb = document.createElementNS(strand.namespaceURI,'circle')
+    bulb.setAttribute('cx',point.x)
+    bulb.setAttribute('cy',point.y)
+    bulb.setAttribute('r',7)
+    bulb.setAttribute('fill',['#b71937','#fff3a8','#146249','#ffc458'][i%4])
+    bulb.style.animationDelay = -i*.63+'s'
+    strand.append(bulb)
+    decor.push(bulb)
+  }
+  const snow = document.createElement('div')
+  snow.className = 'flurry'
+  snow.setAttribute('aria-hidden','true')
+  for (let i=0;i<38;i++) {
+    const flake = document.createElement('i')
+    flake.style.left = (i*37%100)+'%'
+    flake.style.animationDuration = (7+i%7)+'s'
+    flake.style.animationDelay = -(i*3.71)+'s'
+    snow.append(flake)
+  }
+  hero.querySelector('.hero-photo').append(snow)
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let lastSpark = -100
+  function sparkle(event) {
+    if (motion.matches || !(event.target.closest('.hero,.button'))) return
+    const burst = event.type === 'pointerdown'
+    if (!burst && (event.pointerType==='touch' || event.timeStamp-lastSpark<55)) return
+    lastSpark = event.timeStamp
+    for (let i=0;i<(burst?9:1);i++){
+      const star = document.createElement('i')
+      star.className = 'gold-spark'
+      star.setAttribute('aria-hidden','true')
+      star.style.left = event.clientX+'px'
+      star.style.top = event.clientY+'px'
+      document.body.append(star)
+      const angle = i*Math.PI*2/9
+      const x = burst ? 54*Math.cos(angle) : Math.random()*32-16
+      const y = burst ? 54*Math.sin(angle) : -36
+      star.animate([{transform:'scale(.3)'},{opacity:1,transform:'translate('+x*.5+'px,'+y*.5+'px) scale(1.2)',offset:.36},
+        {opacity:0,transform:'translate('+x+'px,'+y+'px) rotate(65deg) scale(.2)'}],660).onfinish=()=>star.remove()
+    }
+  }
+  document.addEventListener('pointermove',sparkle)
+  document.addEventListener('pointerdown',sparkle)
   function checkDate() {
     if (Date.now() < end) return
     clearInterval(timer)
+    snow.remove()
+    decor.forEach(node=>node.remove())
+    document.removeEventListener('pointermove',sparkle)
+    document.removeEventListener('pointerdown',sparkle)
     window.removeEventListener('pageshow',checkDate)
     document.removeEventListener('visibilitychange',checkDate)
     root.classList.remove('christmas')
