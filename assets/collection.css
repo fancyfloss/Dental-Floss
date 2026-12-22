@@ -330,3 +330,17 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
 }
 @media(max-width:500px){.christmas .hero-actions .button{padding-inline:23px}}
 .christmas #shop .product .gallery{aspect-ratio:1!important}
+
+#sansome{display:flex;align-items:center;gap:20px;padding:22px 28px;background:#e7ebdf;color:#214839;border-radius:8px;margin:20px 0 32px;scroll-margin-top:115px}
+#sansome>svg{flex:none}
+#sansome h3{font:400 26px/1.2 'DM Serif Display',Georgia,serif;margin:0 0 4px;letter-spacing:-.02em}
+#sansome p,#sansome a{font:400 15px/1.5 'DM Sans',sans-serif;margin:0}
+#sansome a{margin-left:auto;text-align:right}
+#sansome span,.story-copy a[href="#sansome"]{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.christmas #sansome>svg,.christmas #sansome span{color:#8c1730}
+@media(max-width:850px){
+ #sansome{display:block;text-align:center;padding:18px 12px;margin:14px 0 24px}
+ #sansome>svg{display:none}
+ #sansome a{display:block;margin:8px auto 0;text-align:center}
+ #sansome p,#sansome a{font-size:14px}
+}
