@@ -137,12 +137,12 @@ body{background:#f4efe5;color:#263a30}
   .hero p{margin-bottom:20px}
   .hero .micro{margin-top:18px;letter-spacing:.04em}
 }
-</style><link rel="stylesheet" href="assets/collection.css?v=sparkle26"></head><body>
+</style><link rel="stylesheet" href="assets/collection.css?v=noel26"></head><body>
 <div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav><button class="bag-btn" id="open-cart" type="button"><svg width="19" height="22" viewBox="0 0 20 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 7h14l1.5 14h-17zM6.5 10V5a3.5 3.5 0 017 0v5"/></svg> Bag (<span id="bag-count">0</span>)</button></div></header>
 <main id="top"><section class="hero"><div class="hero-copy">
 <span class="eyebrow">Refillable dental floss</span>
 <h1>Floss worth<br/><em>leaving out.</em></h1>
-<p>Soft mint floss in a little blue case. Give it a spot by the sink and refill it, spool by spool.</p>
+<p>Made in Italy, our soft mint-waxed floss glides smoothly between your teeth. Keep the blue case and refill it, spool by spool.</p>
 <div class="hero-actions"><a class="button" href="#shop">Shop floss from $8 <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a><a class="refill-link" href="#refill">How to refill</a></div>
 <svg class="thread" viewBox="0 0 720 140" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.35" d="M-10 54C151 180 244 33 375 72S562 149 548 77 462 79 542 77Q630 73 731 5"/></svg></div><div class="hero-photo"><img alt="Fancy Floss blue dispenser, mint floss refill spool and packaging on a sunlit stone counter" fetchpriority="high" src="assets/hero.webp"/></div></section>
 
@@ -164,9 +164,9 @@ body{background:#f4efe5;color:#263a30}
   const photo = document.querySelector('.hero-photo img')
   const original = photo.cloneNode()
   const changes = [
-    ['.hero .eyebrow','With love from Fancy Floss'],
+    ['.hero .eyebrow','Fancy Floss &nbsp; · &nbsp; San Francisco'],
     ['.hero h1','Merry<br><em>Christmas.</em>'],
-    ['.hero-copy p','Here’s to one more Christmas cookie. And a little blue case of refillable mint floss for afterwards.'],
+    ['.hero-copy p','A little gift for every day. Soft, mint-waxed floss made in Italy, in a blue case you can refill.'],
     ['.collection-intro .eyebrow','Little gifts, made to refill']
   ].map(([selector, copy]) => {
     const element = document.querySelector(selector)
@@ -245,6 +245,7 @@ body{background:#f4efe5;color:#263a30}
     document.removeEventListener('visibilitychange',checkDate)
     root.classList.remove('christmas')
     changes.forEach(restore => restore())
+    document.dispatchEvent(new Event('seasonend'))
     restorePhoto()
   }
   const timer = setInterval(checkDate, 15000)
@@ -254,12 +255,12 @@ body{background:#f4efe5;color:#263a30}
 </script>
 <div class="products" id="product-grid"></div></div></section>
 
-<section class="section refill-section" id="refill"><div class="wrap refill-grid"><div><span class="eyebrow">How to refill</span><h2 class="section-title">Down to the<br/><em>last strand?</em></h2><p class="section-note" style="max-width:470px">Keep your case. Each Eco Refill box holds two fresh spools, so you can pop one in now and tuck the other away for later.</p><div class="steps"><div class="step"><b>01</b>Open the dispenser.</div><div class="step"><b>02</b>Replace the empty spool.</div><div class="step"><b>03</b>Thread the floss and close the case.</div></div><a class="button" href="#product-refill">Shop refills</a></div><figure><img width="1100" height="619" alt="Real Fancy Floss dispenser opened to show its refill mechanism" loading="lazy" src="assets/detail.webp"/></figure></div></section>
+<section class="section refill-section" id="refill"><div class="wrap refill-grid"><div><span class="eyebrow">How to refill</span><h2 class="section-title">Keep the case.<br/><em>Replace the spool.</em></h2><p class="section-note" style="max-width:470px">Each Eco Refill comes with two spools of Italian-made mint floss. Use one now and save the other for later.</p><div class="steps"><div class="step"><b>01</b>Open the dispenser.</div><div class="step"><b>02</b>Replace the empty spool.</div><div class="step"><b>03</b>Thread the floss and close the case.</div></div><a class="button" href="#product-refill">Shop refills</a></div><figure><img width="1100" height="619" alt="A close look at the floss spool inside the blue case" loading="lazy" src="assets/spool.webp"/></figure></div></section>
 <section class="story" id="story"><div class="story-inner"><div class="story-copy"><span class="eyebrow">Our story &nbsp; / &nbsp; San Francisco</span>
-<h2 class="section-title">Two friends, one <em>Mission burrito.</em></h2>
-<p>We’re Katie and Jacquie. We were having lunch in Dolores Park when the conversation turned to floss. Katie’s a dentist and Jacquie has a background in biochemistry. We had a lot to say about it.</p>
-<p>We wanted floss that felt good to use and a case we’d be happy to leave out next to our toothbrushes. And we wanted to keep that case, even after the last bit of floss was gone.</p>
-<p>We designed Fancy Floss here in San Francisco. It’s made in Italy.</p>
+<h2 class="section-title">Designed in San Francisco.<br/><em>Made in Italy.</em></h2>
+<p>We’re Katie and Jacquie, two friends in San Francisco. Katie’s a dentist, and Jacquie studied biochemistry and works on a biopharma quality team.</p>
+<p>Over lunch in Dolores Park one afternoon, we got to talking about floss. We kept coming back to that moment when the thread has to slip between two teeth that sit close together.</p>
+<p>That’s where we appreciate the Italian craftsmanship most. The soft thread has just enough wax to glide smoothly between your teeth. There’s a hint of mint, and a little blue case you can keep refilling.</p>
 <a class="refill-link" href="#shop">See the collection</a></div><div class="park"><img src="assets/park.svg" loading="lazy" width="620" height="490" alt="An illustration of the palms and rolling lawns of Dolores Park overlooking San Francisco"/><span>Dolores Park, San Francisco</span></div></div></section>
 <section class="section" id="faq"><div class="faq"><div><span class="eyebrow">The details</span><h2 class="section-title">Good to know</h2></div><div><details><summary>What comes with the Starter Pack?</summary><p>One refillable Fancy Floss dispenser with a spool of waxed mint floss.</p></details><details><summary>What is included in the Complete Set?</summary><p>One dispenser with its included floss spool, plus two additional refill spools.</p></details><details><summary>What is in the Eco Refill?</summary><p>Two replacement floss spools for your existing Fancy Floss dispenser. A dispenser is not included.</p></details><details><summary>Where is Fancy Floss made?</summary><p>Fancy Floss is made in Italy and designed in San Francisco.</p></details><details><summary>How much is shipping?</summary><p>U.S. shipping is complimentary on orders of $45 or more. Standard U.S. shipping is $5.99 for smaller orders. Product prices include applicable sales tax.</p></details></div></div></section></main>
 <footer class="footer"><div class="footer-inner"><div><a class="logo" href="#top">fancy floss</a><p>Designed in San Francisco.<br/>Made in Italy.</p></div><div class="footer-links"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a><a href="https://instagram.com/fancyfloss415" rel="noopener" target="_blank">Instagram</a></div></div><div class="footer-bottom">© 2026 Gaia Health SF LLC. All rights reserved.</div></footer>
@@ -267,8 +268,16 @@ body{background:#f4efe5;color:#263a30}
 <script>
 const PRODUCTS=[{id:'starter',name:'Starter Pack',price:8,description:'Your first blue case, filled with 14 meters of mint-waxed floss.',detail:'14 METERS · 1 DISPENSER',photos:['starter3','refill','starter5']},{id:'complete',name:'Complete Set',price:20,description:'A filled blue case and two extra spools. Three spools in all.',detail:'1 DISPENSER · 3 SPOOLS TOTAL',photos:['complete2','complete','complete3','complete4']},{id:'refill',name:'Eco Refill',price:12,description:'Two spools of mint-waxed floss for the case you already own.',detail:'2 REFILL SPOOLS · NO DISPENSER',photos:['starter','starter4','refill3','refill4']}];
 const IMAGES={"hero": "assets/hero.webp", "starter": "assets/starter.webp", "starter2": "assets/starter2.webp", "starter3": "assets/starter3.webp", "starter4": "assets/starter4.webp", "starter5": "assets/starter5.webp", "complete": "assets/complete.webp", "complete2": "assets/complete2.webp", "complete3": "assets/complete3.webp", "complete4": "assets/complete4.webp", "refill": "assets/refill.webp", "refill2": "assets/refill2.webp", "refill3": "assets/refill3.webp", "refill4": "assets/refill4.webp", "detail": "assets/detail.webp", "detail2": "assets/detail2.webp", "editorial": "assets/editorial.webp"};const cart=[];const galleryIndex={};const $=id=>document.getElementById(id);const money=n=>'$'+n.toFixed(2);
-function renderProducts(){ $('product-grid').innerHTML=PRODUCTS.map(p=>{galleryIndex[p.id]??=0;return `<article class="product" data-product="${p.id}" id="product-${p.id}"><div class="gallery"><img data-cover id="main-${p.id}" src="${IMAGES[p.photos[0]]}" alt="${p.name} — authentic Fancy Floss product photograph" loading="lazy"><div class="gallery-controls"><button type="button" aria-label="Previous ${p.name} photo" data-prev="${p.id}">‹</button><button type="button" aria-label="Next ${p.name} photo" data-next="${p.id}">›</button></div></div><div class="photo-dots" id="thumbs-${p.id}" aria-label="${p.name} photo gallery">${p.photos.map((key,i)=>`<button type="button" class="photo-dot ${i===0?'active':''}" data-photo="${p.id}" data-index="${i}" aria-label="Show photo ${i+1} of ${p.name}"></button>`).join('')}</div><div class="product-top"><h3>${p.name}</h3><span class="product-price" id="price-${p.id}">${money(p.price)}</span></div><p class="product-desc">${p.description}</p><button class="button add" type="button" data-add="${p.id}">Add to bag &nbsp; +</button></article>`}).join('')}
-function showPhoto(id,index){const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).toggleAttribute('data-cover',galleryIndex[id]===0);$('main-'+id).src=IMAGES[p.photos[galleryIndex[id]]];document.querySelectorAll(`#thumbs-${id} .photo-dot`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
+const holidayCovers = { starter:'assets/noel-0.webp', complete:'assets/noel-1.webp', refill:'assets/noel-2.webp' }
+function productImage(p, index) {
+  if (index === 0 && document.documentElement.classList.contains('christmas')) return holidayCovers[p.id]
+  return IMAGES[p.photos[index]]
+}
+document.addEventListener('seasonend', () => {
+  for (const p of PRODUCTS) if (galleryIndex[p.id] === 0) showPhoto(p.id,0)
+})
+function renderProducts(){ $('product-grid').innerHTML=PRODUCTS.map(p=>{galleryIndex[p.id]??=0;return `<article class="product" data-product="${p.id}" id="product-${p.id}"><div class="gallery"><img data-cover id="main-${p.id}" src="${productImage(p,0)}" alt="${p.name} by Fancy Floss" loading="lazy"><div class="gallery-controls"><button type="button" aria-label="Previous ${p.name} photo" data-prev="${p.id}">‹</button><button type="button" aria-label="Next ${p.name} photo" data-next="${p.id}">›</button></div></div><div class="photo-dots" id="thumbs-${p.id}" aria-label="${p.name} photo gallery">${p.photos.map((key,i)=>`<button type="button" class="photo-dot ${i===0?'active':''}" data-photo="${p.id}" data-index="${i}" aria-label="Show photo ${i+1} of ${p.name}"></button>`).join('')}</div><div class="product-top"><h3>${p.name}</h3><span class="product-price" id="price-${p.id}">${money(p.price)}</span></div><p class="product-desc">${p.description}</p><button class="button add" type="button" data-add="${p.id}">Add to bag &nbsp; +</button></article>`}).join('')}
+function showPhoto(id,index){const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).toggleAttribute('data-cover',galleryIndex[id]===0);$('main-'+id).src=productImage(p,galleryIndex[id]);document.querySelectorAll(`#thumbs-${id} .photo-dot`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
 // Leave vertical scrolling and pinch zoom to the browser.
 const grid = $('product-grid');
 let swipe;

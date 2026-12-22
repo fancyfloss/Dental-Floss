@@ -329,3 +329,4 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
  @keyframes glimmer{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
 }
 @media(max-width:500px){.christmas .hero-actions .button{padding-inline:23px}}
+.christmas #shop .product .gallery{aspect-ratio:1!important}
