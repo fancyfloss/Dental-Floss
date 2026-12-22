@@ -348,3 +348,7 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
 .christmas #shop .gallery-controls,.christmas #shop .photo-dots{display:none!important}
 .christmas #shop .product-top{margin-top:20px}
 .christmas #shop .gallery.in-light>img{scale:1.045;transform-origin:center}
+#refill .refill-grid figure{aspect-ratio:1}
+#refill .refill-grid figure img{object-fit:contain;object-position:center;transform-origin:center}
+#refill .refill-grid figure.in-light img{scale:1.06}
+@media(max-width:360px){.christmas .announcement::before,.christmas .announcement::after{display:none}}
