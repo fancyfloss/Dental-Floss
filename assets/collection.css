@@ -344,3 +344,7 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
  #sansome a{display:block;margin:8px auto 0;text-align:center}
  #sansome p,#sansome a{font-size:14px}
 }
+
+.christmas #shop .gallery-controls,.christmas #shop .photo-dots{display:none!important}
+.christmas #shop .product-top{margin-top:20px}
+.christmas #shop .gallery.in-light>img{scale:1.045;transform-origin:center}

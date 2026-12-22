@@ -137,7 +137,7 @@ body{background:#f4efe5;color:#263a30}
   .hero p{margin-bottom:20px}
   .hero .micro{margin-top:18px;letter-spacing:.04em}
 }
-</style><link rel="stylesheet" href="assets/collection.css?v=sansome26"></head><body>
+</style><link rel="stylesheet" href="assets/collection.css?v=studio26"></head><body>
 <div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav><button class="bag-btn" id="open-cart" type="button"><svg width="19" height="22" viewBox="0 0 20 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 7h14l1.5 14h-17zM6.5 10V5a3.5 3.5 0 017 0v5"/></svg> Bag (<span id="bag-count">0</span>)</button></div></header>
 <main id="top"><section class="hero"><div class="hero-copy">
 <span class="eyebrow">Refillable dental floss</span>
@@ -255,7 +255,7 @@ body{background:#f4efe5;color:#263a30}
 </script>
 <aside id="sansome" aria-label="Shop in San Francisco">
   <svg aria-hidden="true" viewBox="0 0 28 34" width="28" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 32S2 20 2 13a12 12 0 1 1 24 0c0 7-12 19-12 19Z"/><circle cx="14" cy="13" r="4"/></svg>
-  <div><h3>In the Bay Area?</h3><p>You can buy Fancy Floss at Katie’s practice, <strong>Sansome Dental</strong>.</p></div>
+  <div><h3>In the Bay Area?</h3><p>Buy Fancy Floss at <strong>Sansome Dental</strong>, Katie’s office in the Financial District.</p></div>
   <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Sansome+Dental%2C+415+Sansome+Street%2C+San+Francisco%2C+CA" target="_blank" rel="noopener noreferrer">415 Sansome Street, San Francisco<br/><span>Get directions <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11"/></svg></span></a>
 </aside>
 <div class="products" id="product-grid"></div></div></section>
@@ -263,7 +263,7 @@ body{background:#f4efe5;color:#263a30}
 <section class="section refill-section" id="refill"><div class="wrap refill-grid"><div><span class="eyebrow">How to refill</span><h2 class="section-title">Keep the case.<br/><em>Replace the spool.</em></h2><p class="section-note" style="max-width:470px">Each Eco Refill comes with two spools of Italian-made mint floss. Use one now and save the other for later.</p><div class="steps"><div class="step"><b>01</b>Open the dispenser.</div><div class="step"><b>02</b>Replace the empty spool.</div><div class="step"><b>03</b>Thread the floss and close the case.</div></div><a class="button" href="#product-refill">Shop refills</a></div><figure><img width="1100" height="619" alt="A close look at the floss spool inside the blue case" loading="lazy" src="assets/spool.webp"/></figure></div></section>
 <section class="story" id="story"><div class="story-inner"><div class="story-copy"><span class="eyebrow">Our story &nbsp; / &nbsp; San Francisco</span>
 <h2 class="section-title">Designed in San Francisco.<br/><em>Made in Italy.</em></h2>
-<p>We’re Katie and Jacquie, two friends in San Francisco. Katie’s a dentist at <a href="#sansome">Sansome Dental</a>, and Jacquie studied biochemistry and works on a biopharma quality team.</p>
+<p>We’re Katie and Jacquie, two friends in San Francisco. Katie’s a dentist at <a href="#sansome">Sansome Dental</a> in the Financial District. Jacquie studied biochemistry and works on a biopharma quality team.</p>
 <p>Over lunch in Dolores Park one afternoon, we got to talking about floss. We kept coming back to that moment when the thread has to slip between two teeth that sit close together.</p>
 <p>That’s where we appreciate the Italian craftsmanship most. The soft thread has just enough wax to glide smoothly between your teeth. There’s a hint of mint, and a little blue case you can keep refilling.</p>
 <a class="refill-link" href="#shop">See the collection</a></div><div class="park"><img src="assets/park.svg" loading="lazy" width="620" height="490" alt="An illustration of the palms and rolling lawns of Dolores Park overlooking San Francisco"/><span>Dolores Park, San Francisco</span></div></div></section>
@@ -280,13 +280,15 @@ function productImage(p, index) {
 }
 document.addEventListener('seasonend', () => {
   for (const p of PRODUCTS) if (galleryIndex[p.id] === 0) showPhoto(p.id,0)
+  document.querySelectorAll('[data-bag-photo]').forEach(img => img.src=IMAGES[img.dataset.bagPhoto])
 })
 function renderProducts(){ $('product-grid').innerHTML=PRODUCTS.map(p=>{galleryIndex[p.id]??=0;return `<article class="product" data-product="${p.id}" id="product-${p.id}"><div class="gallery"><img data-cover id="main-${p.id}" src="${productImage(p,0)}" alt="${p.name} by Fancy Floss" loading="lazy"><div class="gallery-controls"><button type="button" aria-label="Previous ${p.name} photo" data-prev="${p.id}">‹</button><button type="button" aria-label="Next ${p.name} photo" data-next="${p.id}">›</button></div></div><div class="photo-dots" id="thumbs-${p.id}" aria-label="${p.name} photo gallery">${p.photos.map((key,i)=>`<button type="button" class="photo-dot ${i===0?'active':''}" data-photo="${p.id}" data-index="${i}" aria-label="Show photo ${i+1} of ${p.name}"></button>`).join('')}</div><div class="product-top"><h3>${p.name}</h3><span class="product-price" id="price-${p.id}">${money(p.price)}</span></div><p class="product-desc">${p.description}</p><button class="button add" type="button" data-add="${p.id}">Add to bag &nbsp; +</button></article>`}).join('')}
-function showPhoto(id,index){const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).toggleAttribute('data-cover',galleryIndex[id]===0);$('main-'+id).src=productImage(p,galleryIndex[id]);document.querySelectorAll(`#thumbs-${id} .photo-dot`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
+function showPhoto(id,index){if(document.documentElement.classList.contains('christmas'))return;const p=PRODUCTS.find(x=>x.id===id);galleryIndex[id]=(index+p.photos.length)%p.photos.length;$('main-'+id).toggleAttribute('data-cover',galleryIndex[id]===0);$('main-'+id).src=productImage(p,galleryIndex[id]);document.querySelectorAll(`#thumbs-${id} .photo-dot`).forEach((b,i)=>b.classList.toggle('active',i===galleryIndex[id]));}
 // Leave vertical scrolling and pinch zoom to the browser.
 const grid = $('product-grid');
 let swipe;
 grid.addEventListener('pointerdown', event => {
+  if (document.documentElement.classList.contains('christmas')) return;
   const gallery = event.target.closest('.gallery');
   swipe = null;
   if (!gallery || event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('button')) return;
@@ -321,7 +323,7 @@ function updateTotals() {
 function renderCart() {
   $('cart-items').innerHTML = cart.length ? cart.map((x,i)=>{
     const label = x.name;
-    return `<div class="cart-item"><img src="${IMAGES[x.photo]}" alt="">
+    return `<div class="cart-item"><img data-bag-photo="${x.photo}" src="${productImage(PRODUCTS.find(p=>p.id===x.id),0)}" alt="">
       <div class="cart-info"><strong>${x.name}</strong>
         <div>${money(x.price)} each</div>
         <div class="quantity">
