@@ -274,3 +274,27 @@ main .button:active,.gallery-controls button:active{background:#a8ceed;color:#12
  .hero:hover .thread path{stroke-dasharray:900;animation:unspool 1.6s ease-out}
  @keyframes unspool{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
 }
+
+/* San Francisco holiday window, December 2026 */
+.christmas .announcement,.christmas .hero .button{background:#762437;color:#fff9ee}
+.christmas .hero .button:hover{background:#214639}
+.christmas .hero{background:linear-gradient(128deg,#fff8e9,#f4e2cc)}
+.christmas .hero h1 em,.christmas .collection-intro .eyebrow{color:#84263b}
+.christmas .hero .thread{color:#a27331;opacity:.85}
+.gift-photo .hero-photo{overflow:hidden}
+.gift-photo .hero .hero-photo img{position:absolute;top:-43%;left:0;width:100%;height:155%;object-position:50% 60%;transform-origin:50% 60%}
+.christmas .hero .eyebrow{display:flex;align-items:center;gap:12px}
+.christmas .hero .eyebrow::before,.christmas .hero .eyebrow::after{
+ content:"";width:16px;height:22px;background:#ac7633;
+ clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%)}
+.christmas .announcement::before,.christmas .announcement::after{content:"";display:inline-block;width:6px;height:6px;background:#f4d299;transform:rotate(45deg);margin:0 12px 2px}
+@media(prefers-reduced-motion:no-preference){
+ .christmas .hero .eyebrow::before,.christmas .hero .eyebrow::after{animation:candle 3s ease-in-out infinite alternate}
+ .christmas .hero .eyebrow::after{animation-delay:-3s}
+ @keyframes candle{from{opacity:.55;transform:scale(.72)}to{opacity:1;transform:scale(1.1)}}
+}
+@media(max-width:420px){
+ .christmas .hero .eyebrow{font-size:9px;gap:7px}
+ .christmas .announcement::before,.christmas .announcement::after{margin-inline:5px}
+}
+@media(max-width:850px){.gift-photo .hero .hero-photo{max-height:none}}

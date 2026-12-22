@@ -137,7 +137,7 @@ body{background:#f4efe5;color:#263a30}
   .hero p{margin-bottom:20px}
   .hero .micro{margin-top:18px;letter-spacing:.04em}
 }
-</style><link rel="stylesheet" href="assets/collection.css?v=studio2"></head><body>
+</style><link rel="stylesheet" href="assets/collection.css?v=winter26"></head><body>
 <div class="announcement">Complimentary U.S. shipping on orders $45+</div><header class="header"><div class="header-inner"><a class="logo" href="#top">fancy floss</a><nav aria-label="Main navigation" class="nav"><a href="#shop">Shop</a><a href="#story">Our story</a><a href="#faq">FAQ</a></nav><button class="bag-btn" id="open-cart" type="button"><svg width="19" height="22" viewBox="0 0 20 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 7h14l1.5 14h-17zM6.5 10V5a3.5 3.5 0 017 0v5"/></svg> Bag (<span id="bag-count">0</span>)</button></div></header>
 <main id="top"><section class="hero"><div class="hero-copy">
 <span class="eyebrow">Refillable dental floss</span>
@@ -154,7 +154,51 @@ body{background:#f4efe5;color:#263a30}
     <a href="#product-complete">Complete set</a>
     <a href="#product-refill">Refills</a>
   </nav>
-</div><div class="products" id="product-grid"></div></div></section>
+</div>
+<script>
+(() => {
+  // Midnight after December 26 in San Francisco (PST). One season only.
+  const end = Date.parse('2026-12-27T00:00:00-08:00')
+  if (Date.now() >= end) return
+  const root = document.documentElement
+  const photo = document.querySelector('.hero-photo img')
+  const original = photo.cloneNode()
+  const changes = [
+    ['.hero .eyebrow','With love from Fancy Floss'],
+    ['.hero h1','Merry<br><em>Christmas.</em>'],
+    ['.hero-copy p','Here’s to one more Christmas cookie. And a little blue case of refillable mint floss for afterwards.'],
+    ['.collection-intro .eyebrow','Little gifts, made to refill']
+  ].map(([selector, copy]) => {
+    const element = document.querySelector(selector)
+    const before = element.innerHTML
+    element.innerHTML = copy
+    return () => { element.innerHTML = before }
+  })
+  const restorePhoto = () => {
+    root.classList.remove('gift-photo')
+    photo.removeEventListener('error', restorePhoto)
+    photo.alt = original.alt
+    photo.src = original.getAttribute('src')
+  }
+  root.classList.add('christmas','gift-photo')
+  photo.addEventListener('error', restorePhoto)
+  photo.alt = 'Blue Fancy Floss dispenser on a gift tied with burgundy velvet, beside a fir branch'
+  photo.src = 'assets/christmas.webp'
+  function checkDate() {
+    if (Date.now() < end) return
+    clearInterval(timer)
+    window.removeEventListener('pageshow',checkDate)
+    document.removeEventListener('visibilitychange',checkDate)
+    root.classList.remove('christmas')
+    changes.forEach(restore => restore())
+    restorePhoto()
+  }
+  const timer = setInterval(checkDate, 15000)
+  window.addEventListener('pageshow',checkDate)
+  document.addEventListener('visibilitychange',checkDate)
+})()
+</script>
+<div class="products" id="product-grid"></div></div></section>
 
 <section class="section refill-section" id="refill"><div class="wrap refill-grid"><div><span class="eyebrow">How to refill</span><h2 class="section-title">Down to the<br/><em>last strand?</em></h2><p class="section-note" style="max-width:470px">Keep your case. Each Eco Refill box holds two fresh spools, so you can pop one in now and tuck the other away for later.</p><div class="steps"><div class="step"><b>01</b>Open the dispenser.</div><div class="step"><b>02</b>Replace the empty spool.</div><div class="step"><b>03</b>Thread the floss and close the case.</div></div><a class="button" href="#product-refill">Shop refills</a></div><figure><img width="1100" height="619" alt="Real Fancy Floss dispenser opened to show its refill mechanism" loading="lazy" src="assets/detail.webp"/></figure></div></section>
 <section class="story" id="story"><div class="story-inner"><div class="story-copy"><span class="eyebrow">Our story &nbsp; / &nbsp; San Francisco</span>
